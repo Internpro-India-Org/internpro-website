@@ -1,0 +1,184 @@
+const ALLOWED_QUALIFICATIONS = new Set([
+  "Higher Secondary", "Diploma", "Undergraduate", "Postgraduate", "Other"
+]);
+const ALLOWED_YEARS = new Set([
+  "", "1st year", "2nd year", "3rd year", "4th year", "Graduated"
+]);
+const ALLOWED_PROGRAMMES = new Set(["Web Development", "Digital Marketing"]);
+
+function json(data, status = 200, origin = "*") {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: {
+      "content-type": "application/json; charset=utf-8",
+      "access-control-allow-origin": origin,
+      "access-control-allow-methods": "POST, OPTIONS",
+      "access-control-allow-headers": "content-type",
+      "vary": "Origin"
+    }
+  });
+}
+
+function clean(value, max) {
+  return typeof value === "string" ? value.trim().slice(0, max) : "";
+}
+
+function validate(body) {
+  const application = {
+    full_name: clean(body.name, 120),
+    email: clean(body.email, 254).toLowerCase(),
+    phone: clean(body.phone, 10),
+    college: clean(body.college, 160) || null,
+    qualification: clean(body.qualification, 40),
+    current_year: clean(body.year, 30) || null,
+    programme: clean(body.programme, 60),
+    message: clean(body.message, 2000) || null,
+    consent: body.consent === true
+  };
+
+  if (application.full_name.length < 2) throw new Error("Please enter your full name.");
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(application.email)) throw new Error("Please enter a valid email address.");
+  if (!/^[6-9][0-9]{9}$/.test(application.phone)) throw new Error("Please enter a valid 10-digit Indian mobile number.");
+  if (!ALLOWED_QUALIFICATIONS.has(application.qualification)) throw new Error("Please select a valid qualification.");
+  if (!ALLOWED_YEARS.has(application.current_year || "")) throw new Error("Please select a valid current year.");
+  if (!ALLOWED_PROGRAMMES.has(application.programme)) throw new Error("Please select a valid programme.");
+  if (!application.consent) throw new Error("Consent is required to submit the application.");
+  return application;
+}
+
+async function saveToSupabase(env, application) {
+  const response = await fetch(env.SUPABASE_URL.replace(/\/$/, "") + "/rest/v1/applications", {
+    method: "POST",
+    headers: {
+      "apikey": env.SUPABASE_SERVICE_ROLE_KEY,
+      "authorization": "Bearer " + env.SUPABASE_SERVICE_ROLE_KEY,
+      "content-type": "application/json",
+      "prefer": "return=representation"
+    },
+    body: JSON.stringify(application)
+  });
+  if (!response.ok) {
+    const detail = await response.text();
+    throw new Error("Database save failed: " + detail.slice(0, 300));
+  }
+  const rows = await response.json();
+  if (!rows[0]?.id) throw new Error("Database did not confirm the application save.");
+  return rows[0];
+}
+
+async function syncOneToSheet(env, record) {
+  if (!env.GOOGLE_SHEETS_WEBHOOK_URL || !env.GOOGLE_SHEETS_WEBHOOK_SECRET) {
+    throw new Error("Google Sheets integration is not configured.");
+  }
+  const response = await fetch(env.GOOGLE_SHEETS_WEBHOOK_URL, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ secret: env.GOOGLE_SHEETS_WEBHOOK_SECRET, application: record })
+  });
+  if (!response.ok) throw new Error("Google Sheets returned HTTP " + response.status);
+  const result = await response.json();
+  if (!result.ok) throw new Error(result.error || "Google Sheets did not confirm the sync.");
+  const update = await fetch(env.SUPABASE_URL.replace(/\/$/, "") +
+    "/rest/v1/applications?id=eq." + encodeURIComponent(record.id), {
+    method: "PATCH",
+    headers: {
+      "apikey": env.SUPABASE_SERVICE_ROLE_KEY,
+      "authorization": "Bearer " + env.SUPABASE_SERVICE_ROLE_KEY,
+      "content-type": "application/json",
+      "prefer": "return=minimal"
+    },
+    body: JSON.stringify({ google_sheet_synced_at: new Date().toISOString(), google_sheet_last_error: null })
+  });
+  if (!update.ok) throw new Error("Sheet updated, but sync status could not be saved.");
+}
+
+async function syncPending(env, limit = 50) {
+  const url = env.SUPABASE_URL.replace(/\/$/, "") +
+    "/rest/v1/applications?select=*&google_sheet_synced_at=is.null&order=created_at.asc&limit=" + limit;
+  const response = await fetch(url, {
+    headers: {
+      "apikey": env.SUPABASE_SERVICE_ROLE_KEY,
+      "authorization": "Bearer " + env.SUPABASE_SERVICE_ROLE_KEY
+    }
+  });
+  if (!response.ok) throw new Error("Could not load pending Sheets sync records.");
+  const records = await response.json();
+  for (const record of records) {
+    try {
+      await syncOneToSheet(env, record);
+    } catch (error) {
+      await fetch(env.SUPABASE_URL.replace(/\/$/, "") +
+        "/rest/v1/applications?id=eq." + encodeURIComponent(record.id), {
+        method: "PATCH",
+        headers: {
+          "apikey": env.SUPABASE_SERVICE_ROLE_KEY,
+          "authorization": "Bearer " + env.SUPABASE_SERVICE_ROLE_KEY,
+          "content-type": "application/json",
+          "prefer": "return=minimal"
+        },
+        body: JSON.stringify({ google_sheet_last_error: String(error.message).slice(0, 500) })
+      });
+    }
+  }
+}
+
+export default {
+  async fetch(request, env) {
+    const origin = request.headers.get("Origin") || "";
+    const allowedOrigin = env.ALLOWED_ORIGIN || "";
+    const corsOrigin = origin && origin === allowedOrigin ? origin : allowedOrigin || "null";
+
+    if (request.method === "OPTIONS") {
+      if (allowedOrigin && origin !== allowedOrigin) return json({ error: "Origin not allowed." }, 403, corsOrigin);
+      return new Response(null, { status: 204, headers: {
+        "access-control-allow-origin": corsOrigin,
+        "access-control-allow-methods": "POST, OPTIONS",
+        "access-control-allow-headers": "content-type",
+        "vary": "Origin"
+      }});
+    }
+    if (new URL(request.url).pathname !== "/api/applications" || request.method !== "POST") {
+      return json({ error: "Not found." }, 404, corsOrigin);
+    }
+    if (allowedOrigin && origin !== allowedOrigin) return json({ error: "Origin not allowed." }, 403, corsOrigin);
+    if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) {
+      return json({ error: "The application service is not configured yet." }, 503, corsOrigin);
+    }
+    try {
+      const body = await request.json();
+      // Honeypot: silently accept bot submissions without storing them.
+      if (clean(body.website, 200)) return json({ ok: true }, 200, corsOrigin);
+      const application = validate(body);
+      const saved = await saveToSupabase(env, application);
+
+      let googleSheetsSynced = false;
+      let syncMessage = "Saved securely. A Google Sheets copy is queued for automatic retry.";
+      try {
+        await syncOneToSheet(env, saved);
+        googleSheetsSynced = true;
+        syncMessage = "Saved successfully.";
+      } catch (error) {
+        await fetch(env.SUPABASE_URL.replace(/\/$/, "") +
+          "/rest/v1/applications?id=eq." + encodeURIComponent(saved.id), {
+          method: "PATCH",
+          headers: {
+            "apikey": env.SUPABASE_SERVICE_ROLE_KEY,
+            "authorization": "Bearer " + env.SUPABASE_SERVICE_ROLE_KEY,
+            "content-type": "application/json",
+            "prefer": "return=minimal"
+          },
+          body: JSON.stringify({ google_sheet_last_error: String(error.message).slice(0, 500) })
+        });
+      }
+      return json({ ok: true, googleSheetsSynced, message: syncMessage }, 201, corsOrigin);
+    } catch (error) {
+      const message = error instanceof SyntaxError ? "Invalid submission." : error.message;
+      const status = /Please |Consent/.test(message) ? 400 : 500;
+      return json({ error: status === 500 ? "We could not save your application. Please try again." : message }, status, corsOrigin);
+    }
+  },
+
+  async scheduled(_event, env, ctx) {
+    ctx.waitUntil(syncPending(env));
+  }
+};
