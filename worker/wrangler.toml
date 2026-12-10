@@ -1,0 +1,10 @@
+name = "internpro-application-api"
+main = "src/index.js"
+compatibility_date = "2026-12-11"
+
+[triggers]
+crons = ["*/15 * * * *"]
+
+[vars]
+# Set this to the exact public origin serving apply.html, e.g. https://internpro.in
+ALLOWED_ORIGIN = "https://YOUR-CLOUDFLARE-PAGES-DOMAIN"
