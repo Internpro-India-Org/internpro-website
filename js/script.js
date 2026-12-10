@@ -29,18 +29,62 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const applicationForm = document.getElementById("applicationForm");
   if (applicationForm) {
-    applicationForm.addEventListener("submit", event => {
+    applicationForm.addEventListener("submit", async event => {
       event.preventDefault();
       const message = document.getElementById("formMessage");
       if (!applicationForm.reportValidity()) return;
-      const data = new FormData(applicationForm);
-      const firstName = String(data.get("name") || "").trim().split(/\s+/)[0];
-      message.textContent = `Thanks${firstName ? ", " + firstName : ""}! Your details passed the demo validation. No application has been sent or stored yet.`;
-      message.classList.add("success-message");
-      applicationForm.reset();
+
+      const submitButton = applicationForm.querySelector('button[type="submit"]');
+      const originalButtonText = submitButton.innerHTML;
+      const formData = new FormData(applicationForm);
+      const payload = {
+        name: String(formData.get("name") || "").trim(),
+        email: String(formData.get("email") || "").trim(),
+        phone: String(formData.get("phone") || "").trim(),
+        college: String(formData.get("college") || "").trim(),
+        qualification: String(formData.get("qualification") || ""),
+        year: String(formData.get("year") || ""),
+        programme: String(formData.get("programme") || ""),
+        message: String(formData.get("message") || "").trim(),
+        consent: formData.get("consent") === "yes",
+        website: String(formData.get("website") || "")
+      };
+
+      submitButton.disabled = true;
+      submitButton.textContent = "Submitting…";
+      message.classList.remove("success-message");
+      message.textContent = "Submitting your application securely…";
+
+      try {
+        const endpoint = window.INTERNPRO_APPLICATION_API_URL;
+        if (!endpoint || endpoint.includes("YOUR_")) {
+          throw new Error("The application service has not been configured yet. Please try again later.");
+        }
+        const response = await fetch(endpoint, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok || !result.ok) {
+          throw new Error(result.error || "We could not submit your application. Please try again.");
+        }
+
+        applicationForm.reset();
+        message.classList.add("success-message");
+        message.textContent = result.googleSheetsSynced
+          ? "Thank you! Your application has been received successfully."
+          : "Thank you! Your application is safely received. The spreadsheet copy is pending and will be retried automatically.";
+      } catch (error) {
+        message.textContent = error.message || "A network error occurred. Please try again.";
+      } finally {
+        submitButton.disabled = false;
+        submitButton.innerHTML = originalButtonText;
+      }
     });
   }
 
+  // Contact form remains unchanged and is not connected by this integration.
   const contactForm = document.getElementById("contactForm");
   if (contactForm) {
     contactForm.addEventListener("submit", event => {
