@@ -7,4 +7,4 @@ crons = ["*/15 * * * *"]
 
 [vars]
 # Set this to the exact public origin serving apply.html, e.g. https://internpro.in
-ALLOWED_ORIGIN = "https://YOUR-CLOUDFLARE-PAGES-DOMAIN"
+ALLOWED_ORIGIN = "https://internpro-website.internproindia.workers.dev"
