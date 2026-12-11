@@ -8,3 +8,4 @@ crons = ["*/15 * * * *"]
 [vars]
 # Set this to the exact public origin serving apply.html, e.g. https://internpro.in
 ALLOWED_ORIGIN = "https://internpro-website.internproindia.workers.dev"
+GOOGLE_SHEETS_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbwyQPTHVz7--Dj3MHr_o7cnAyH2sxFpyabdJYSQJBCvUTJ2Mb9ts2Nh_cDZ6GxPFyTYMQ/exec"
