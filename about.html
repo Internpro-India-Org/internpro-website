@@ -3,55 +3,53 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Meet Dipra, founder of INTERNPRO INDIA, and learn about our mission and vision.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
-<title>About & Founder | INTERNPRO INDIA</title>
+<title>About | INTERNPRO INDIA</title>
 <style>
 .about-intro{max-width:760px;margin:auto;text-align:center}
-.founder-section{display:grid;grid-template-columns:minmax(260px,.85fr) 1.15fr;gap:clamp(28px,6vw,76px);align-items:center}
-.founder-portrait{min-height:440px;border-radius:26px;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 25% 20%,rgba(34,211,238,.38),transparent 34%),radial-gradient(circle at 85% 80%,rgba(99,102,241,.48),transparent 40%),linear-gradient(145deg,#101b35,#172c50 58%,#0b1224);border:1px solid rgba(255,255,255,.12)}
-.founder-portrait:before,.founder-portrait:after{content:"";position:absolute;border:1px solid rgba(255,255,255,.16);border-radius:50%;width:290px;height:290px}
-.founder-portrait:after{width:390px;height:390px}
-.founder-monogram{z-index:1;width:170px;height:170px;border-radius:50%;display:grid;place-items:center;font:700 58px 'Space Grotesk',sans-serif;color:#e9fbff;background:linear-gradient(135deg,rgba(34,211,238,.35),rgba(99,102,241,.4));border:1px solid rgba(255,255,255,.3);box-shadow:0 20px 80px rgba(0,0,0,.25)}
-.portrait-note{position:absolute;bottom:22px;left:22px;right:22px;text-align:center;color:#d7e6f5;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
-.founder-copy .kicker,.vision-panel .kicker{display:inline-block;margin-bottom:14px}
-.founder-copy h2{margin:0 0 8px}
-.founder-role{color:#8bdff0;font-weight:700;margin:0 0 22px}
-.founder-copy p{line-height:1.85}
-.founder-link{display:inline-flex;margin-top:12px;font-weight:700;color:inherit;text-decoration:none;border-bottom:1px solid currentColor;padding-bottom:4px}
-.vision-panel{position:relative;overflow:hidden;border-radius:26px;padding:clamp(28px,5vw,58px);background:radial-gradient(circle at 90% 5%,rgba(34,211,238,.18),transparent 32%),linear-gradient(120deg,#101a31,#182d4c);color:#f4f8ff;border:1px solid rgba(255,255,255,.1)}
-.vision-panel blockquote{font:600 clamp(25px,3.7vw,42px)/1.3 'Space Grotesk',sans-serif;max-width:900px;margin:12px 0 20px}
-.vision-panel p{color:#c6d4e6;max-width:700px;line-height:1.8}
-.about-pillars{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
-.about-pillar{padding:26px;border:1px solid var(--border-color,rgba(120,140,170,.2));border-radius:18px;background:var(--card-bg,rgba(255,255,255,.03))}
-.about-pillar b{font:700 13px 'Space Grotesk',sans-serif;color:#32c6df;letter-spacing:.12em}
-.about-pillar h3{margin:14px 0 8px}
-.about-pillar p{margin:0;line-height:1.7}
-.story-note{padding:28px;border:1px dashed rgba(100,160,190,.45);border-radius:18px;text-align:center}
-.story-note p{margin:8px auto 0;max-width:620px}
-@media(max-width:760px){.founder-section{grid-template-columns:1fr}.founder-portrait{min-height:340px}.about-pillars{grid-template-columns:1fr}.founder-copy{padding:0 2px}}
+.founder-section{display:grid;grid-template-columns:minmax(230px,.78fr) 1.22fr;gap:clamp(28px,6vw,76px);align-items:center;max-width:1120px;margin:auto}
+.founder-portrait{min-height:390px;border-radius:26px;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 25% 20%,rgba(34,211,238,.32),transparent 34%),radial-gradient(circle at 85% 80%,rgba(99,102,241,.38),transparent 40%),linear-gradient(145deg,#101b35,#172c50 58%,#0b1224);border:1px solid rgba(255,255,255,.12);box-shadow:0 24px 60px rgba(7,20,47,.18)}
+.founder-portrait:before,.founder-portrait:after{content:"";position:absolute;border:1px solid rgba(255,255,255,.16);border-radius:50%;width:250px;height:250px}
+.founder-portrait:after{width:340px;height:340px}
+.founder-avatar{z-index:1;width:180px;height:180px;border-radius:50%;display:grid;place-items:center;font-size:104px;background:linear-gradient(145deg,#e8f6ff,#c9ddff);border:5px solid rgba(255,255,255,.85);box-shadow:0 18px 55px rgba(0,0,0,.25)}
+.portrait-note{position:absolute;bottom:19px;left:18px;right:18px;text-align:center;color:#d7e6f5;font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+.founder-copy h2{margin:12px 0 5px;font:700 clamp(34px,4vw,48px)/1.1 "Space Grotesk"}
+.founder-role{color:#5d8fff;font-weight:700;margin:0 0 20px}
+.founder-copy p{line-height:1.85;color:var(--muted)}
+.founder-link{display:inline-flex;margin-top:8px;font-weight:700;color:#4d73df;border-bottom:1px solid currentColor;padding-bottom:4px}
+.mission-vision{display:grid;grid-template-columns:1fr 1fr;gap:22px;max-width:1120px;margin:auto}
+.mv-card{padding:clamp(26px,4vw,42px);border-radius:24px;min-height:230px;color:#f5f8ff;background:radial-gradient(circle at 95% 5%,rgba(34,211,238,.18),transparent 35%),linear-gradient(125deg,#081b3e,#0d3470);box-shadow:0 18px 45px rgba(16,38,91,.12)}
+.mv-card:nth-child(2){background:radial-gradient(circle at 95% 5%,rgba(168,85,247,.2),transparent 35%),linear-gradient(125deg,#17183f,#32236b)}
+.mv-card .kicker{color:#42d9f2}
+.mv-card h3{font:700 27px "Space Grotesk";margin:16px 0 10px}
+.mv-card p{color:#d2def5;line-height:1.8;margin:0}
+.about-closing{text-align:center;padding-top:0}
+.about-closing span{font:700 13px "Space Grotesk";letter-spacing:.22em;color:#6578aa}
+@media(max-width:760px){.founder-section,.mission-vision{grid-template-columns:1fr}.founder-portrait{min-height:320px}.founder-copy{padding:0 2px}.mv-card{min-height:0}}
 </style>
 </head>
 <body>
-<header class="site-header"><a class="brand" href="index.html"><span class="brand-mark">⌘</span><span>INTERNPRO <b>INDIA</b><small>Internship & Skill Development Platform</small></span></a><button class="menu-toggle" aria-label="Toggle navigation" aria-expanded="false">☰</button><nav class="nav"><a href="index.html">Home</a><div class="nav-drop"><a href="programmes.html">Programmes <span>⌄</span></a><div class="drop-menu"><a href="web-development.html">Web Development</a><a href="digital-marketing.html">Digital Marketing</a></div></div><a href="about.html" aria-current="page">About</a><a href="how-it-works.html">How it Works</a><a href="contact.html">Contact</a><a class="nav-cta" href="apply.html">Apply Now <span>→</span></a></nav></header>
+<header class="site-header"><a class="brand" href="index.html"><span class="brand-mark">⌘</span><span>INTERNPRO <b>INDIA</b><small>Internship & Skill Development Platform</small></span></a><button class="menu-toggle" aria-label="Toggle navigation" aria-expanded="false">☰</button><nav class="nav"><a href="index.html">Home</a><div class="nav-drop"><a href="programmes.html">Programmes <span>⌄</span></a><div class="drop-menu"><a href="web-development.html">Web Development</a><a href="digital-marketing.html">Digital Marketing</a></div></div><a class="active" href="about.html" aria-current="page">About</a><a href="how-it-works.html">How it Works</a><a href="contact.html">Contact</a><a class="nav-cta" href="apply.html">Apply Now <span>→</span></a></nav></header>
 <main>
-<section class="page-hero"><div class="about-intro"><span class="kicker">THE STORY BEHIND INTERNPRO INDIA</span><h1>Potential deserves a <span class="gradient-text">real opportunity.</span></h1><p>We believe learning becomes powerful when knowledge turns into action. INTERNPRO INDIA is built to help students practise meaningful skills, create work they can show, and take confident steps towards their careers.</p></div></section>
+<section class="page-hero"><div class="about-intro"><span class="kicker">ABOUT INTERNPRO INDIA</span><h1>Learn. Build. <span class="gradient-text">Grow.</span></h1><p>We believe students grow when they can turn what they learn into practical skills. INTERNPRO INDIA aims to make meaningful, project-based learning and internship opportunities more accessible.</p></div></section>
 <section class="section">
 <div class="founder-section">
-<div class="founder-portrait" role="img" aria-label="Founder portrait placeholder for Dipra Bardhan"><div class="founder-monogram">DB</div><span class="portrait-note">Founder portrait will be added soon</span></div>
-<div class="founder-copy"><span class="kicker">A NOTE FROM OUR FOUNDER</span><h2>Dipra Bardhan</h2><p class="founder-role">Founder · INTERNPRO INDIA</p><p>I'm building INTERNPRO INDIA around a simple belief: students should have the chance to turn what they learn into what they can actually do. A degree can open a door, but practical skills, curiosity and the confidence to solve problems help you move forward.</p><p>My aim is to create a learning environment where students are encouraged to explore, practise, build projects and keep improving. Every small step should move a learner closer to their next opportunity.</p><a class="founder-link" href="https://www.linkedin.com/in/dipra-bardhan" target="_blank" rel="noopener noreferrer">Connect with Dipra on LinkedIn ↗</a></div>
+<div class="founder-portrait" role="img" aria-label="Temporary male profile placeholder for founder Dipra"><div class="founder-avatar" aria-hidden="true">👨🏻‍💼</div><span class="portrait-note">Temporary profile placeholder · photo coming soon</span></div>
+<div class="founder-copy"><span class="kicker">MEET THE FOUNDER</span><h2>Dipra</h2><p class="founder-role">Founder, INTERNPRO INDIA</p><p>Dipra has worked on several banking technology projects, including an end-to-end NAB project. He brings this project experience and a passion for practical learning to INTERNPRO INDIA, with the aim of helping students build skills through real work and guided experience.</p><a class="founder-link" href="https://www.linkedin.com/in/dipra-bardhan" target="_blank" rel="noopener noreferrer">LinkedIn profile ↗</a></div>
 </div>
 </section>
-<section class="section"><div class="vision-panel"><span class="kicker">THE FOUNDER'S VISION</span><blockquote>“Make learning practical. Make opportunity accessible. Help every learner build something they can be proud of.”</blockquote><p>We want to help bridge the gap between academic knowledge and workplace expectations through guided learning, practical assignments and project-based experience.</p></div></section>
-<section class="section"><div class="section-heading"><span class="kicker">WHAT WE STAND FOR</span><h2>Learn with purpose. <span class="gradient-text">Grow with confidence.</span></h2></div><div class="about-pillars">
-<article class="about-pillar"><b>01 / LEARN</b><h3>Build strong foundations</h3><p>Understand the fundamentals with clear guidance and a learning path that makes sense.</p></article>
-<article class="about-pillar"><b>02 / BUILD</b><h3>Turn knowledge into work</h3><p>Practise through assignments and projects that help you apply what you have learned.</p></article>
-<article class="about-pillar"><b>03 / GROW</b><h3>Keep moving forward</h3><p>Use feedback, reflection and consistent effort to build confidence for the next step.</p></article>
-</div></section>
-<section class="section"><div class="story-note"><span class="kicker">REAL LEARNER STORIES</span><h2>Our community's journey is just beginning.</h2><p>We’ll share genuine student experiences here as learners complete programmes and give permission to feature their feedback. No made-up testimonials—only real voices.</p></div></section>
-<section class="cta-band"><div><span class="kicker">YOUR NEXT CHAPTER STARTS HERE</span><h2>Turn your potential into progress.</h2><p>Explore our programmes and take your first step.</p></div><a class="btn btn-primary" href="programmes.html">Explore programmes →</a></section>
+<section class="section" style="padding-top:0">
+<div class="mission-vision">
+<article class="mv-card"><span class="kicker">OUR MISSION</span><h3>Make learning practical.</h3><p>To make practical learning and meaningful internship opportunities accessible to students, helping them build useful skills through real projects and guided experience.</p></article>
+<article class="mv-card"><span class="kicker">OUR VISION</span><h3>Make opportunity accessible.</h3><p>To help every student gain the experience, confidence and practical skills needed to take their next step towards a successful career.</p></article>
+</div>
+</section>
+<section class="section about-closing"><span>LEARN&nbsp;&nbsp;•&nbsp;&nbsp;BUILD&nbsp;&nbsp;•&nbsp;&nbsp;GROW</span></section>
+<section class="cta-band"><div><span class="kicker">YOUR NEXT CHAPTER STARTS HERE</span><h2>Take your first step.</h2><p>Explore our programmes and start building practical skills.</p></div><a class="btn btn-primary" href="programmes.html">Explore programmes →</a></section>
 </main>
 <footer class="footer"><a class="brand" href="index.html"><span class="brand-mark">⌘</span><span>INTERNPRO <b>INDIA</b><small>Learn · Build · Grow</small></span></a><p>Practical learning for a changing digital world.</p><div><a href="about.html">About</a><a href="contact.html">Contact</a><a href="apply.html">Apply</a></div><small>© <span data-year></span> INTERNPRO INDIA. All rights reserved.</small></footer>
 <script src="js/script.js" defer></script>
