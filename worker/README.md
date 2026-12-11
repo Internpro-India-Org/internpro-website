@@ -1,17 +1,19 @@
 # Application API deployment
 
-The static site posts only the Apply form to this Worker. Supabase is the source of truth; Google Sheets is a secondary copy. A 15-minute Cron Trigger retries rows whose `google_sheet_synced_at` is still null. The Apps Script receiver deduplicates by application UUID, so retries do not create duplicate rows.
+The static site posts only the Apply form to this separate Cloudflare Worker. Supabase is the source of truth; Google Sheets is a secondary copy. A 15-minute Cron Trigger retries rows whose `google_sheet_synced_at` is still null. The Apps Script receiver deduplicates by application UUID, so retries do not create duplicate rows.
+
+> **Important deployment separation:** Do not change the existing `internpro-website` Worker or point it at this folder. It is the website's existing production service. Create a second Worker named `internpro-application-api` and connect that new service to this same GitHub repository. Its root directory must be `/worker`, so Wrangler uses `worker/wrangler.toml` and deploys `src/index.js` without replacing the website Worker.
 
 ## 1. Supabase
 
 1. Create a Supabase project.
-2. Open **SQL Editor** and run `supabase/migrations/202612110001_create_applications.sql`.
+2. Open **SQL Editor** and run `supabase/migrations/202612110001_create_applications.sql` from the repository.
 3. Copy the project URL and the **service_role** key from Project Settings → API. Never put the service-role key in website JavaScript or commit it.
 
 ## 2. Google Sheets receiver
 
 1. Create a Google spreadsheet for applications.
-2. Open Extensions → Apps Script and paste `google-apps-script/Code.gs`.
+2. Open Extensions → Apps Script and paste `google-apps-script/Code.gs` from the repository.
 3. In Apps Script → Project Settings → Script Properties, add:
    - `SPREADSHEET_ID`: the ID from the spreadsheet URL
    - `SHEET_NAME`: `Applications` (or your preferred tab name)
@@ -19,33 +21,44 @@ The static site posts only the Apply form to this Worker. Supabase is the source
 4. Deploy → New deployment → Web app. Execute as **Me** and allow access to **Anyone**. Copy the Web App URL ending in `/exec`.
 5. The secret is checked inside the script; do not put it in the page.
 
-## 3. Cloudflare Worker
+## 3. Create the separate Cloudflare Worker
 
-From the repository root:
+1. In Cloudflare, open **Workers & Pages** → **Create** → **Worker** and create a new service named `internpro-application-api`. Do not reuse or rename `internpro-website`.
+2. Open the new Worker’s **Settings → Builds** and connect the GitHub repository `Internpro-India-Org/internpro-website`.
+3. Set the production branch to `main`.
+4. Set **Root directory** to `/worker`.
+5. Set **Build command** to `None` (leave empty).
+6. Set **Deploy command** to `npx wrangler deploy --config wrangler.toml`.
+7. Save and trigger the first deployment. Confirm the service being deployed is `internpro-application-api`, not `internpro-website`.
 
-```sh
-cd worker
-npx wrangler secret put SUPABASE_URL
-npx wrangler secret put SUPABASE_SERVICE_ROLE_KEY
-npx wrangler secret put GOOGLE_SHEETS_WEBHOOK_URL
-npx wrangler secret put GOOGLE_SHEETS_WEBHOOK_SECRET
-npx wrangler deploy
-```
+The Wrangler config is in this directory: `worker/wrangler.toml`. It sets the Worker name, entry point, and 15-minute Cron Trigger. Do not move this config to the repository root.
 
-For each prompt, enter the corresponding value. Set `ALLOWED_ORIGIN` in `worker/wrangler.toml` to the exact site origin (scheme + hostname, no path), then deploy again. If using a custom domain, use that public origin. Configure the Worker route for `YOUR_DOMAIN/api/*` if the site is served on a custom domain; alternatively expose the Worker at the same origin path through Cloudflare routing.
+### Configure Worker secrets
 
-The Worker Cron Trigger retries unsynced Sheets rows every 15 minutes. Check Worker logs after the first test submission.
+In the new `internpro-application-api` Worker, open **Settings → Variables and Secrets** and add these as **Secrets** (not plain text variables):
+
+- `SUPABASE_URL`
+- `SUPABASE_SERVICE_ROLE_KEY`
+- `GOOGLE_SHEETS_WEBHOOK_URL`
+- `GOOGLE_SHEETS_WEBHOOK_SECRET`
+
+Set `ALLOWED_ORIGIN` in `worker/wrangler.toml` to the exact public website origin (scheme + hostname, no path), for example `https://www.example.com`. Do not guess this value; use the actual URL serving `apply.html`. Commit that configuration change and allow the new Worker to redeploy.
+
+The Worker URL will be `https://internpro-application-api.<your-workers-subdomain>.workers.dev`. Copy the exact URL shown by Cloudflare and update `js/config.js` so `window.INTERNPRO_APPLICATION_API_URL` ends with `/api/applications`. Commit that change to `main` so the website hosting deployment publishes it.
+
+If the website must call the API on its own custom domain (same-origin path), configure a suitable Worker route separately. For the simpler initial setup, use the Worker `workers.dev` URL and set CORS to the exact website origin.
 
 ## 4. Verify
 
 1. Submit a test application using a real email address you control.
-2. Confirm one row appears in Supabase → Table Editor → applications.
+2. Confirm one row appears in Supabase → Table Editor → `applications`.
 3. Confirm the matching row appears in the Google Sheet.
 4. If Sheets is temporarily unavailable, the application remains safely stored in Supabase and is retried automatically.
+5. Check the new API Worker logs and confirm a successful request. Do not treat a green deployment status alone as proof that form submissions work.
 
 ## Security notes
 
-- The public site contains only the API path, never Supabase credentials or the Sheets secret.
+- The public site contains only the API URL, never Supabase credentials or the Sheets secret.
 - RLS is enabled and no visitor read/write policies are created. The Worker alone uses the service-role key.
 - Add a Cloudflare WAF rate-limiting rule for `POST /api/applications` before public launch. The form includes a honeypot field, but it is not a replacement for rate limiting or CAPTCHA.
 - Restrict access to the Supabase project and Google spreadsheet to authorized staff. These records contain personal information.
