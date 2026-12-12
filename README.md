@@ -94,3 +94,21 @@ Never commit secret values, service-role keys, private credentials or personal a
 - Check all public contact details, programme descriptions, eligibility, fees, duration and certificate claims before publishing.
 
 Use accurate descriptions of each programme and opportunity. Do not claim government or university accreditation unless it has been formally authorised. Protect applicant information and restrict database and spreadsheet access to authorised people.
+
+
+## SEO and search indexing
+
+- Public content pages have page-specific titles, meta descriptions, canonical URLs and social metadata.
+- The home page describes the organisation and website with Schema.org structured data; the About page references the same organisation entity and founder profile.
+- `robots.txt` allows crawling and points crawlers to `sitemap.xml`.
+- The application form is marked `noindex,follow` and is intentionally excluded from the XML sitemap because it is a transactional form rather than a useful search landing page.
+- A branded SVG favicon is provided at `favicon.svg`.
+- Main page content remains visible when JavaScript is unavailable, and pages include skip navigation and keyboard focus styles.
+
+### Before expecting search growth
+
+1. Prefer a branded custom domain over the temporary `workers.dev` hostname when one is available. If the public domain changes, update every canonical URL, Open Graph URL, structured-data URL, `robots.txt` sitemap URL and sitemap entry together, then configure permanent redirects from the old host where possible.
+2. Verify the preferred domain in Google Search Console, submit `/sitemap.xml`, and inspect the home page and each important programme page. Request indexing after the final production deployment.
+3. Publish genuinely useful, original programme information: syllabus, intended learner, delivery format, duration, fees, eligibility, support, project expectations and completion criteria. Only publish details that INTERNPRO INDIA can substantiate.
+4. Keep programme details, contact information and founder information accurate and current. Earn relevant mentions and links through legitimate partnerships and useful resources; do not buy links or use keyword stuffing.
+5. Monitor Search Console indexing, queries, clicks and Core Web Vitals over time. Search rankings and indexing are not guaranteed by metadata or structured data alone.
