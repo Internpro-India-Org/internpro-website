@@ -25,6 +25,34 @@ function clean(value, max) {
   return typeof value === "string" ? value.trim().slice(0, max) : "";
 }
 
+async function readLimitedBody(request, maxBytes) {
+  if (!request.body) return "";
+  const reader = request.body.getReader();
+  const chunks = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > maxBytes) {
+        await reader.cancel();
+        return null;
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+  const body = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    body.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return new TextDecoder().decode(body);
+}
+
 function validate(body) {
   const application = {
     full_name: clean(body.name, 120),
@@ -153,8 +181,8 @@ export default {
       if (contentType !== "application/json") return json({ error: "Content-Type must be application/json." }, 415, corsOrigin);
       const declaredLength = Number(request.headers.get("content-length") || 0);
       if (declaredLength > MAX_REQUEST_BYTES) return json({ error: "Submission is too large." }, 413, corsOrigin);
-      const rawBody = await request.text();
-      if (new TextEncoder().encode(rawBody).byteLength > MAX_REQUEST_BYTES) return json({ error: "Submission is too large." }, 413, corsOrigin);
+      const rawBody = await readLimitedBody(request, MAX_REQUEST_BYTES);
+      if (rawBody === null) return json({ error: "Submission is too large." }, 413, corsOrigin);
       const body = JSON.parse(rawBody);
       if (!body || typeof body !== "object" || Array.isArray(body)) return json({ error: "Invalid submission." }, 400, corsOrigin);
       // Honeypot: silently accept bot submissions without storing them.
