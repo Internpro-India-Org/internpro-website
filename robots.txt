@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://internpro-website.internproindia.workers.dev/sitemap.xml
