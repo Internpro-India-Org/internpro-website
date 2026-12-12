@@ -1,3 +1,5 @@
+const MAX_REQUEST_BYTES = 16 * 1024;
+
 const ALLOWED_QUALIFICATIONS = new Set([
   "Higher Secondary", "Diploma", "Undergraduate", "Postgraduate", "Other"
 ]);
@@ -128,8 +130,10 @@ export default {
     const allowedOrigin = env.ALLOWED_ORIGIN || "";
     const corsOrigin = origin && origin === allowedOrigin ? origin : allowedOrigin || "null";
 
+    if (!allowedOrigin) return json({ error: "The application service is not configured yet." }, 503, "null");
+
     if (request.method === "OPTIONS") {
-      if (allowedOrigin && origin !== allowedOrigin) return json({ error: "Origin not allowed." }, 403, corsOrigin);
+      if (!origin || origin !== allowedOrigin) return json({ error: "Origin not allowed." }, 403, corsOrigin);
       return new Response(null, { status: 204, headers: {
         "access-control-allow-origin": corsOrigin,
         "access-control-allow-methods": "POST, OPTIONS",
@@ -145,7 +149,14 @@ export default {
       return json({ error: "The application service is not configured yet." }, 503, corsOrigin);
     }
     try {
-      const body = await request.json();
+      const contentType = (request.headers.get("content-type") || "").split(";")[0].trim().toLowerCase();
+      if (contentType !== "application/json") return json({ error: "Content-Type must be application/json." }, 415, corsOrigin);
+      const declaredLength = Number(request.headers.get("content-length") || 0);
+      if (declaredLength > MAX_REQUEST_BYTES) return json({ error: "Submission is too large." }, 413, corsOrigin);
+      const rawBody = await request.text();
+      if (new TextEncoder().encode(rawBody).byteLength > MAX_REQUEST_BYTES) return json({ error: "Submission is too large." }, 413, corsOrigin);
+      const body = JSON.parse(rawBody);
+      if (!body || typeof body !== "object" || Array.isArray(body)) return json({ error: "Invalid submission." }, 400, corsOrigin);
       // Honeypot: silently accept bot submissions without storing them.
       if (clean(body.website, 200)) return json({ ok: true }, 200, corsOrigin);
       const application = validate(body);
