@@ -24,30 +24,29 @@
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "Organization",
-    "name": "INTERNPRO INDIA",
-    "url": "https://internpro-website.internproindia.workers.dev/",
-    "email": "internproindia@gmail.com",
-    "description": "Practical learning and skill development programmes in Web Development and Digital Marketing."
-  }
-  </script>
-  <link rel="icon" type="image/svg+xml" href="favicon.svg">
-  <meta name="theme-color" content="#07142f">
-
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "WebSite",
-    "name": "INTERNPRO INDIA",
-    "url": "https://internpro-website.internproindia.workers.dev/",
-    "publisher": {
-      "@type": "Organization",
-      "name": "INTERNPRO INDIA",
-      "url": "https://internpro-website.internproindia.workers.dev/",
-      "email": "internproindia@gmail.com",
-      "description": "Practical Web Development and Digital Marketing skill development programmes for students.",
-      "areaServed": { "@type": "Country", "name": "India" }
-    }
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "https://internpro-website.internproindia.workers.dev/#organization",
+        "name": "INTERNPRO INDIA",
+        "url": "https://internpro-website.internproindia.workers.dev/",
+        "email": "internproindia@gmail.com",
+        "description": "Practical Web Development and Digital Marketing skill development programmes for students.",
+        "areaServed": { "@type": "Country", "name": "India" },
+        "founder": {
+          "@type": "Person",
+          "name": "Dipra Bardhan",
+          "sameAs": "https://www.linkedin.com/in/dipra-bardhan"
+        }
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://internpro-website.internproindia.workers.dev/#website",
+        "name": "INTERNPRO INDIA",
+        "url": "https://internpro-website.internproindia.workers.dev/",
+        "publisher": { "@id": "https://internpro-website.internproindia.workers.dev/#organization" }
+      }
+    ]
   }
   </script>
     <meta property="og:locale" content="en_IN">
