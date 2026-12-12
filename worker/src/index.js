@@ -144,7 +144,7 @@ export default {
     if (new URL(request.url).pathname !== "/api/applications" || request.method !== "POST") {
       return json({ error: "Not found." }, 404, corsOrigin);
     }
-    if (allowedOrigin && origin !== allowedOrigin) return json({ error: "Origin not allowed." }, 403, corsOrigin);
+    if (!origin || origin !== allowedOrigin) return json({ error: "Origin not allowed." }, 403, corsOrigin);
     if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) {
       return json({ error: "The application service is not configured yet." }, 503, corsOrigin);
     }
