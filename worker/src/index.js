@@ -126,7 +126,7 @@ function validateContact(body) {
     message: clean(body.message, 4000)
   };
   if (contact.name.length < 2) throw new Error("Please enter your name.");
-  if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(contact.email)) throw new Error("Please enter a valid email address.");
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact.email)) throw new Error("Please enter a valid email address.");
   if (contact.message.length < 10) throw new Error("Please enter a message of at least 10 characters.");
   return contact;
 }
