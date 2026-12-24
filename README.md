@@ -19,9 +19,9 @@ The INTERNPRO INDIA website is a responsive, multi-page static front end hosted 
 | --- | --- |
 | `css/style.css` | Shared website styling |
 | `js/script.js` | Front-end interactions, navigation, animations and Apply-form handling |
-| `js/config.js` | Public application API endpoint configuration |
-| `worker/` | Separate Cloudflare application API Worker |
-| `supabase/migrations/` | SQL schema/migrations for application records |
+| `js/config.js` | Public application and contact API endpoint configuration |
+| `worker/` | Separate Cloudflare API Worker for applications and contact messages |
+| `supabase/migrations/` | SQL schema/migrations for application records |\n| `worker/migrations/` | SQL migration for contact messages |
 | `google-apps-script/Code.gs` | Google Apps Script endpoint that receives the Sheets copy |
 | `robots.txt` | Search-engine crawling instructions |
 | `sitemap.xml` | Public website sitemap |
@@ -38,7 +38,7 @@ Supabase is the source of truth. A temporary Google Sheets outage should not dis
 
 **API endpoint currently configured:** `https://internpro-application-api.internproindia.workers.dev/api/applications`
 
-## Run the website locally
+## Contact message flow\n\n1. A visitor submits the form on `contact.html`.\n2. The browser sends the message to `/api/contact` on the same Cloudflare API Worker.\n3. The Worker validates the fields, checks the website origin and honeypot, and stores the message in the Supabase `contact_messages` table.\n4. Contact messages are kept separate from internship applications and are not sent to Google Sheets.\n\nBefore deploying this endpoint, run `worker/migrations/001_create_contact_messages.sql` once in the Supabase SQL Editor. The Worker uses the existing server-side `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` secrets; never expose them in front-end code.\n\n## Run the website locally
 
 This is a static HTML/CSS/JavaScript project; no front-end package installation is required.
 
@@ -81,7 +81,7 @@ Never commit secret values, service-role keys, private credentials or personal a
 ## Forms and current limitations
 
 - The **Apply form** is intended to submit application records through the separate API described above. A successful deployment alone does not prove submissions are working; verify the record in Supabase and its corresponding Google Sheets row.
-- The **Contact form** is currently a front-end demonstration and does not send or store messages.
+- The **Contact form** posts to `/api/contact` and stores messages in the separate Supabase `contact_messages` table after its migration has been applied.
 - There is no admin dashboard in this project.
 
 ## Pre-launch checklist
