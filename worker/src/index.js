@@ -204,7 +204,8 @@ export default {
         "vary": "Origin"
       }});
     }
-    const pathname = new URL(request.url).pathname;\n    if (!["/api/applications", "/api/contact"].includes(pathname) || request.method !== "POST") {
+    const pathname = new URL(request.url).pathname;
+    if (!["/api/applications", "/api/contact"].includes(pathname) || request.method !== "POST") {
       return json({ error: "Not found." }, 404, corsOrigin);
     }
     if (!origin || origin !== allowedOrigin) return json({ error: "Origin not allowed." }, 403, corsOrigin);
