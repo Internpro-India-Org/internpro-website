@@ -97,7 +97,7 @@ async function saveToSupabase(env, application) {
 }
 
 async function saveContactToSupabase(env, contact) {
-  const response = await fetch(env.SUPABASE_URL.replace(/\\/$/, "") + "/rest/v1/contact_messages", {
+  const response = await fetch(env.SUPABASE_URL.replace(/\/$/, "") + "/rest/v1/contact_messages", {
     method: "POST",
     headers: {
       "apikey": env.SUPABASE_SERVICE_ROLE_KEY,
