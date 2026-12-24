@@ -96,6 +96,35 @@ async function saveToSupabase(env, application) {
   return rows[0];
 }
 
+async function saveContactToSupabase(env, contact) {
+  const response = await fetch(env.SUPABASE_URL.replace(/\\/$/, "") + "/rest/v1/contact_messages", {
+    method: "POST",
+    headers: {
+      "apikey": env.SUPABASE_SERVICE_ROLE_KEY,
+      "authorization": "Bearer " + env.SUPABASE_SERVICE_ROLE_KEY,
+      "content-type": "application/json",
+      "prefer": "return=minimal"
+    },
+    body: JSON.stringify(contact)
+  });
+  if (!response.ok) {
+    const detail = await response.text();
+    throw new Error("Contact message save failed: " + detail.slice(0, 300));
+  }
+}
+
+function validateContact(body) {
+  const contact = {
+    name: clean(body.name, 120),
+    email: clean(body.email, 254).toLowerCase(),
+    message: clean(body.message, 4000)
+  };
+  if (contact.name.length < 2) throw new Error("Please enter your name.");
+  if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(contact.email)) throw new Error("Please enter a valid email address.");
+  if (contact.message.length < 10) throw new Error("Please enter a message of at least 10 characters.");
+  return contact;
+}
+
 async function syncOneToSheet(env, record) {
   if (!env.GOOGLE_SHEETS_WEBHOOK_URL || !env.GOOGLE_SHEETS_WEBHOOK_SECRET) {
     throw new Error("Google Sheets integration is not configured.");
@@ -169,7 +198,7 @@ export default {
         "vary": "Origin"
       }});
     }
-    if (new URL(request.url).pathname !== "/api/applications" || request.method !== "POST") {
+    const pathname = new URL(request.url).pathname;\n    if (!["/api/applications", "/api/contact"].includes(pathname) || request.method !== "POST") {
       return json({ error: "Not found." }, 404, corsOrigin);
     }
     if (!origin || origin !== allowedOrigin) return json({ error: "Origin not allowed." }, 403, corsOrigin);
@@ -187,6 +216,11 @@ export default {
       if (!body || typeof body !== "object" || Array.isArray(body)) return json({ error: "Invalid submission." }, 400, corsOrigin);
       // Honeypot: silently accept bot submissions without storing them.
       if (clean(body.website, 200)) return json({ ok: true }, 200, corsOrigin);
+      if (pathname === "/api/contact") {
+        const contact = validateContact(body);
+        await saveContactToSupabase(env, contact);
+        return json({ ok: true, message: "Your message has been received. Thank you for contacting INTERNPRO INDIA." }, 201, corsOrigin);
+      }
       const application = validate(body);
       const saved = await saveToSupabase(env, application);
 

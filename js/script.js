@@ -84,14 +84,49 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // Contact form remains unchanged and is not connected by this integration.
   const contactForm = document.getElementById("contactForm");
   if (contactForm) {
-    contactForm.addEventListener("submit", event => {
+    contactForm.addEventListener("submit", async event => {
       event.preventDefault();
       if (!contactForm.reportValidity()) return;
-      document.getElementById("contactMessage").textContent = "Your message is valid in this demo, but has not been sent. Connect an email service or backend to receive it.";
-      contactForm.reset();
+
+      const message = document.getElementById("contactMessage");
+      const submitButton = contactForm.querySelector('button[type="submit"]');
+      const originalButtonText = submitButton.textContent;
+      const formData = new FormData(contactForm);
+      const payload = {
+        name: String(formData.get("name") || "").trim(),
+        email: String(formData.get("email") || "").trim(),
+        message: String(formData.get("message") || "").trim(),
+        website: String(formData.get("website") || "")
+      };
+
+      submitButton.disabled = true;
+      submitButton.textContent = "Sending…";
+      message.textContent = "Sending your message securely…";
+
+      try {
+        const endpoint = window.INTERNPRO_CONTACT_API_URL;
+        if (!endpoint || endpoint.includes("YOUR_")) {
+          throw new Error("The contact service is not configured yet. Please try again later.");
+        }
+        const response = await fetch(endpoint, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok || !result.ok) {
+          throw new Error(result.error || "We could not send your message. Please try again.");
+        }
+        contactForm.reset();
+        message.textContent = result.message || "Your message has been received. Thank you!";
+      } catch (error) {
+        message.textContent = error.message || "A network error occurred. Please try again.";
+      } finally {
+        submitButton.disabled = false;
+        submitButton.textContent = originalButtonText;
+      }
     });
   }
 });

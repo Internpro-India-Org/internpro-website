@@ -1,6 +1,6 @@
 # Application API deployment
 
-The static site posts only the Apply form to this separate Cloudflare Worker. Supabase is the source of truth; Google Sheets is a secondary copy. A 15-minute Cron Trigger retries rows whose `google_sheet_synced_at` is still null. The Apps Script receiver deduplicates by application UUID, so retries do not create duplicate rows.
+The static site posts the Apply form and Contact form to this separate Cloudflare Worker. Supabase is the source of truth; Google Sheets is a secondary copy. A 15-minute Cron Trigger retries rows whose `google_sheet_synced_at` is still null. The Apps Script receiver deduplicates by application UUID, so retries do not create duplicate rows.
 
 > **Important deployment separation:** Do not change the existing `internpro-website` Worker or point it at this folder. It is the website's existing production service. Create a second Worker named `internpro-application-api` and connect that new service to this same GitHub repository. Its root directory must be `/worker`, so Wrangler uses `worker/wrangler.toml` and deploys `src/index.js` without replacing the website Worker.
 
@@ -10,7 +10,7 @@ The static site posts only the Apply form to this separate Cloudflare Worker. Su
 2. Open **SQL Editor** and run `supabase/migrations/202612110001_create_applications.sql` from the repository.
 3. Copy the project URL and the **service_role** key from Project Settings → API. Never put the service-role key in website JavaScript or commit it.
 
-## 2. Google Sheets receiver
+## Contact messages\n\nBefore enabling the Contact form endpoint, run `worker/migrations/001_create_contact_messages.sql` once in the Supabase SQL Editor. It creates `public.contact_messages` with row-level security enabled and no public policies. The Worker writes using the existing `SUPABASE_SERVICE_ROLE_KEY` secret. Contact messages are stored separately and are not copied to Google Sheets.\n\n## 2. Google Sheets receiver
 
 1. Create a Google spreadsheet for applications.
 2. Open Extensions → Apps Script and paste `google-apps-script/Code.gs` from the repository.
@@ -44,7 +44,7 @@ In the new `internpro-application-api` Worker, open **Settings → Variables and
 
 Set `ALLOWED_ORIGIN` in `worker/wrangler.toml` to the exact public website origin (scheme + hostname, no path), for example `https://www.example.com`. Do not guess this value; use the actual URL serving `apply.html`. Commit that configuration change and allow the new Worker to redeploy.
 
-The Worker URL will be `https://internpro-application-api.<your-workers-subdomain>.workers.dev`. Copy the exact URL shown by Cloudflare and update `js/config.js` so `window.INTERNPRO_APPLICATION_API_URL` ends with `/api/applications`. Commit that change to `main` so the website hosting deployment publishes it.
+The Worker URL will be `https://internpro-application-api.<your-workers-subdomain>.workers.dev`. Copy the exact URL shown by Cloudflare and update `js/config.js` so `window.INTERNPRO_APPLICATION_API_URL` ends with `/api/applications` and `window.INTERNPRO_CONTACT_API_URL` ends with `/api/contact`. Commit that change to `main` so the website hosting deployment publishes it.
 
 If the website must call the API on its own custom domain (same-origin path), configure a suitable Worker route separately. For the simpler initial setup, use the Worker `workers.dev` URL and set CORS to the exact website origin.
 
@@ -60,5 +60,5 @@ If the website must call the API on its own custom domain (same-origin path), co
 
 - The public site contains only the API URL, never Supabase credentials or the Sheets secret.
 - RLS is enabled and no visitor read/write policies are created. The Worker alone uses the service-role key.
-- Add a Cloudflare WAF rate-limiting rule for `POST /api/applications` before public launch. The form includes a honeypot field, but it is not a replacement for rate limiting or CAPTCHA.
+- Add a Cloudflare WAF rate-limiting rule for `POST /api/applications and POST /api/contact` before public launch. The form includes a honeypot field, but it is not a replacement for rate limiting or CAPTCHA.
 - Restrict access to the Supabase project and Google spreadsheet to authorized staff. These records contain personal information.
