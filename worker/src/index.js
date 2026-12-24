@@ -8,6 +8,12 @@ const ALLOWED_YEARS = new Set([
 ]);
 const ALLOWED_PROGRAMMES = new Set(["Web Development", "Digital Marketing"]);
 
+function supabaseBaseUrl(env) {
+  return env.SUPABASE_URL.endsWith("/")
+    ? env.SUPABASE_URL.slice(0, -1)
+    : env.SUPABASE_URL;
+}
+
 function json(data, status = 200, origin = "*") {
   return new Response(JSON.stringify(data), {
     status,
@@ -77,7 +83,7 @@ function validate(body) {
 }
 
 async function saveToSupabase(env, application) {
-  const response = await fetch(env.SUPABASE_URL.replace(/\/$/, "") + "/rest/v1/applications", {
+  const response = await fetch(supabaseBaseUrl(env) + "/rest/v1/applications", {
     method: "POST",
     headers: {
       "apikey": env.SUPABASE_SERVICE_ROLE_KEY,
@@ -97,7 +103,7 @@ async function saveToSupabase(env, application) {
 }
 
 async function saveContactToSupabase(env, contact) {
-  const response = await fetch(env.SUPABASE_URL.replace(/\/$/, "") + "/rest/v1/contact_messages", {
+  const response = await fetch(supabaseBaseUrl(env) + "/rest/v1/contact_messages", {
     method: "POST",
     headers: {
       "apikey": env.SUPABASE_SERVICE_ROLE_KEY,
@@ -137,7 +143,7 @@ async function syncOneToSheet(env, record) {
   if (!response.ok) throw new Error("Google Sheets returned HTTP " + response.status);
   const result = await response.json();
   if (!result.ok) throw new Error(result.error || "Google Sheets did not confirm the sync.");
-  const update = await fetch(env.SUPABASE_URL.replace(/\/$/, "") +
+  const update = await fetch(supabaseBaseUrl(env) +
     "/rest/v1/applications?id=eq." + encodeURIComponent(record.id), {
     method: "PATCH",
     headers: {
@@ -152,7 +158,7 @@ async function syncOneToSheet(env, record) {
 }
 
 async function syncPending(env, limit = 50) {
-  const url = env.SUPABASE_URL.replace(/\/$/, "") +
+  const url = supabaseBaseUrl(env) +
     "/rest/v1/applications?select=*&google_sheet_synced_at=is.null&order=created_at.asc&limit=" + limit;
   const response = await fetch(url, {
     headers: {
@@ -166,7 +172,7 @@ async function syncPending(env, limit = 50) {
     try {
       await syncOneToSheet(env, record);
     } catch (error) {
-      await fetch(env.SUPABASE_URL.replace(/\/$/, "") +
+      await fetch(supabaseBaseUrl(env) +
         "/rest/v1/applications?id=eq." + encodeURIComponent(record.id), {
         method: "PATCH",
         headers: {
@@ -198,7 +204,8 @@ export default {
         "vary": "Origin"
       }});
     }
-    const pathname = new URL(request.url).pathname;\n    if (!["/api/applications", "/api/contact"].includes(pathname) || request.method !== "POST") {
+    const pathname = new URL(request.url).pathname;
+    if (!["/api/applications", "/api/contact"].includes(pathname) || request.method !== "POST") {
       return json({ error: "Not found." }, 404, corsOrigin);
     }
     if (!origin || origin !== allowedOrigin) return json({ error: "Origin not allowed." }, 403, corsOrigin);
@@ -231,7 +238,7 @@ export default {
         googleSheetsSynced = true;
         syncMessage = "Saved successfully.";
       } catch (error) {
-        await fetch(env.SUPABASE_URL.replace(/\/$/, "") +
+        await fetch(supabaseBaseUrl(env) +
           "/rest/v1/applications?id=eq." + encodeURIComponent(saved.id), {
           method: "PATCH",
           headers: {
