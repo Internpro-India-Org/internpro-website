@@ -1189,3 +1189,70 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .terms-content p {
   color: #53617f;
 }
+
+
+/* Accessible in-page application terms popup */
+.terms-dialog {
+  width: min(900px, calc(100% - 32px));
+  max-width: 900px;
+  max-height: min(88vh, 900px);
+  padding: 0;
+  border: 1px solid #dce3f5;
+  border-radius: 18px;
+  color: #1a2748;
+  background: #fff;
+  box-shadow: 0 24px 80px #07142f55;
+}
+.terms-dialog::backdrop {
+  background: #07142f99;
+  backdrop-filter: blur(3px);
+}
+.terms-dialog-header,
+.terms-dialog-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 22px;
+}
+.terms-dialog-header {
+  border-bottom: 1px solid #e4e9fa;
+}
+.terms-dialog-header h2 {
+  margin: 0;
+  font: 700 21px "Space Grotesk", sans-serif;
+}
+.terms-dialog-close {
+  border: 0;
+  background: transparent;
+  color: #27365e;
+  font-size: 30px;
+  line-height: 1;
+  cursor: pointer;
+}
+.terms-dialog iframe {
+  display: block;
+  width: 100%;
+  height: min(65vh, 650px);
+  border: 0;
+  background: #fff;
+}
+.terms-dialog-footer {
+  justify-content: flex-end;
+  border-top: 1px solid #e4e9fa;
+}
+.terms-consent a {
+  color: #356fe8;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (max-width: 620px) {
+  .terms-dialog {
+    width: calc(100% - 20px);
+    max-height: 92vh;
+    border-radius: 14px;
+  }
+  .terms-dialog iframe {
+    height: 68vh;
+  }
+}
