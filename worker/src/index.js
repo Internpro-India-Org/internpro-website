@@ -84,7 +84,6 @@ function validate(body) {
   if (!ALLOWED_YEARS.has(application.current_year)) throw new Error("Please select a valid current year.");
   if (!ALLOWED_PROGRAMMES.has(application.programme)) throw new Error("Please select a valid programme.");
   if (!ALLOWED_SOURCES.has(application.source_of_application)) throw new Error("Please select where you heard about INTERNPRO INDIA.");
-  if (application.message.length < 2) throw new Error("Please tell us a little about your goals, questions or experience.");
   if (!application.consent) throw new Error("Consent is required to submit the application.");
   return application;
 }
