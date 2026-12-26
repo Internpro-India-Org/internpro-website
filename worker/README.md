@@ -8,7 +8,8 @@ The static site posts the Apply form and Contact form to this separate Cloudflar
 
 1. Create a Supabase project.
 2. Open **SQL Editor** and run `supabase/migrations/202612110001_create_applications.sql` from the repository.
-3. Copy the project URL and the **service_role** key from Project Settings → API. Never put the service-role key in website JavaScript or commit it.
+3. Run `supabase/migrations/202612260001_add_application_source.sql` in the SQL Editor to add the referral-source column. This migration preserves older rows with an unknown source.
+4. Copy the project URL and the **service_role** key from Project Settings → API. Never put the service-role key in website JavaScript or commit it.
 
 ## Contact messages\n\nBefore enabling the Contact form endpoint, run `worker/migrations/001_create_contact_messages.sql` once in the Supabase SQL Editor. It creates `public.contact_messages` with row-level security enabled and no public policies. The Worker writes using the existing `SUPABASE_SERVICE_ROLE_KEY` secret. Contact messages are stored separately and are not copied to Google Sheets.\n\n## 2. Google Sheets receiver
 

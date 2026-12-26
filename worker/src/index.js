@@ -4,7 +4,10 @@ const ALLOWED_QUALIFICATIONS = new Set([
   "Higher Secondary", "Diploma", "Undergraduate", "Postgraduate", "Other"
 ]);
 const ALLOWED_YEARS = new Set([
-  "", "1st year", "2nd year", "3rd year", "4th year", "Graduated"
+  "1st year", "2nd year", "3rd year", "4th year", "Graduated"
+]);
+const ALLOWED_SOURCES = new Set([
+  "LinkedIn", "Naukri", "Job4U", "College / University", "Other"
 ]);
 const ALLOWED_PROGRAMMES = new Set(["Web Development", "Digital Marketing"]);
 
@@ -64,20 +67,24 @@ function validate(body) {
     full_name: clean(body.name, 120),
     email: clean(body.email, 254).toLowerCase(),
     phone: clean(body.phone, 10),
-    college: clean(body.college, 160) || null,
+    college: clean(body.college, 160),
     qualification: clean(body.qualification, 40),
-    current_year: clean(body.year, 30) || null,
+    current_year: clean(body.year, 30),
     programme: clean(body.programme, 60),
-    message: clean(body.message, 2000) || null,
+    source_of_application: clean(body.source, 40),
+    message: clean(body.message, 2000),
     consent: body.consent === true
   };
 
   if (application.full_name.length < 2) throw new Error("Please enter your full name.");
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(application.email)) throw new Error("Please enter a valid email address.");
   if (!/^[6-9][0-9]{9}$/.test(application.phone)) throw new Error("Please enter a valid 10-digit Indian mobile number.");
+  if (!application.college) throw new Error("Please enter your college or university.");
   if (!ALLOWED_QUALIFICATIONS.has(application.qualification)) throw new Error("Please select a valid qualification.");
-  if (!ALLOWED_YEARS.has(application.current_year || "")) throw new Error("Please select a valid current year.");
+  if (!ALLOWED_YEARS.has(application.current_year)) throw new Error("Please select a valid current year.");
   if (!ALLOWED_PROGRAMMES.has(application.programme)) throw new Error("Please select a valid programme.");
+  if (!ALLOWED_SOURCES.has(application.source_of_application)) throw new Error("Please select where you heard about INTERNPRO INDIA.");
+  if (application.message.length < 2) throw new Error("Please tell us a little about your goals, questions or experience.");
   if (!application.consent) throw new Error("Consent is required to submit the application.");
   return application;
 }

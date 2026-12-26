@@ -24,9 +24,17 @@ function doPost(e) {
     var headers = [
       "Application ID", "Submitted At", "Full Name", "Email", "Mobile",
       "College / University", "Qualification", "Current Year", "Programme",
-      "Additional Message", "Consent"
+      "Additional Message", "Consent", "Where did you hear about INTERNPRO INDIA?"
     ];
-    if (sheet.getLastRow() === 0) sheet.appendRow(headers);
+    if (sheet.getLastRow() === 0) {
+      sheet.appendRow(headers);
+    } else {
+      // Add the new source column to existing sheets without disturbing old data.
+      var existingHeaders = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0];
+      if (existingHeaders.indexOf("Where did you hear about INTERNPRO INDIA?") === -1) {
+        sheet.getRange(1, sheet.getLastColumn() + 1).setValue("Where did you hear about INTERNPRO INDIA?");
+      }
+    }
 
     // Prevent duplicate rows when Cloudflare retries an unsuccessful sync.
     var lastRow = sheet.getLastRow();
@@ -39,7 +47,8 @@ function doPost(e) {
       app.id, app.created_at || new Date().toISOString(), safeCell(app.full_name),
       safeCell(app.email), safeCell(app.phone), safeCell(app.college),
       safeCell(app.qualification), safeCell(app.current_year), safeCell(app.programme),
-      safeCell(app.message), app.consent ? "Yes" : "No"
+      safeCell(app.message), app.consent ? "Yes" : "No",
+      safeCell(app.source_of_application)
     ]);
     return output({ ok: true });
   } catch (err) {

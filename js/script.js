@@ -45,6 +45,7 @@ document.addEventListener("DOMContentLoaded", () => {
         qualification: String(formData.get("qualification") || ""),
         year: String(formData.get("year") || ""),
         programme: String(formData.get("programme") || ""),
+        source: String(formData.get("source") || ""),
         message: String(formData.get("message") || "").trim(),
         consent: formData.get("consent") === "yes",
         website: String(formData.get("website") || "")
