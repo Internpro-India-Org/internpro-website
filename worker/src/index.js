@@ -277,8 +277,17 @@ export default {
       return json({ ok: true, duplicate: saveResult.duplicate, googleSheetsSynced, message: saveResult.duplicate ? "This application was already received." : syncMessage }, saveResult.duplicate ? 200 : 201, corsOrigin);
     } catch (error) {
       const message = error instanceof SyntaxError ? "Invalid submission." : error.message;
-      const status = /Please |Consent/.test(message) ? 400 : 500;
-      return json({ error: status === 500 ? "We could not save your application. Please try again." : message }, status, corsOrigin);
+      // Return client/input errors with 4xx statuses instead of misreporting them as server failures.
+      // Keep database, configuration, and upstream integration failures as generic 500 responses.
+      let status = 500;
+      if (message === "Content-Type must be application/json.") status = 415;
+      else if (message === "Submission is too large.") status = 413;
+      else if (
+        error instanceof SyntaxError ||
+        /^(Please |Consent|A valid submission key is required|Invalid submission)/.test(message)
+      ) status = 400;
+
+      return json({ error: status >= 500 ? "We could not save your application. Please try again." : message }, status, corsOrigin);
     }
   },
 
