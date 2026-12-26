@@ -63,3 +63,19 @@ If the website must call the API on its own custom domain (same-origin path), co
 - RLS is enabled and no visitor read/write policies are created. The Worker alone uses the service-role key.
 - Add a Cloudflare WAF rate-limiting rule for `POST /api/applications and POST /api/contact` before public launch. The form includes a honeypot field, but it is not a replacement for rate limiting or CAPTCHA.
 - Restrict access to the Supabase project and Google spreadsheet to authorized staff. These records contain personal information.
+
+
+## Applicant acknowledgement email and screening
+
+The Apps Script receiver can send an automatic receipt email using Google Apps Script's built-in `MailApp`; no SMS gateway or paid email API is required. The email is sent from the Google account that owns the Apps Script deployment, with `internproindia@gmail.com` as the reply-to address.
+
+After updating `google-apps-script/Code.gs`:
+
+1. In the Apps Script editor, select `authorizeEmailSending` and click **Run** once. Complete Google's permission prompt. This checks the daily sending quota but does not send an email.
+2. Save the project, then Deploy → Manage deployments → Edit → **New version** → Deploy. Keep the existing Web App deployment URL and existing Script Properties.
+3. Submit one test application using an email address you control. Confirm the Applications sheet shows `Acknowledgement Email Status = SENT` and a sent timestamp, and check the inbox/spam folder.
+4. If a message is marked `FAILED`, fix the reported cause and use the spreadsheet menu **InternPro Tools → Retry failed acknowledgement emails**.
+
+Only newly received applications are automatically acknowledged. Existing historical rows with blank email status are not automatically emailed. Google Apps Script email quotas apply and vary by account.
+
+For a small screening team, use the Applications sheet as a lightweight tracker. Add team-only columns such as `Assigned Reviewer`, `Screening Status`, `Screening Score`, `Screening Notes`, `Interview Date`, and `Last Contacted`. Suggested status values: `New`, `Under Review`, `Shortlisted`, `Interview Scheduled`, `Selected`, `Not Selected`, and `On Hold`. Share the spreadsheet only with the team members who need applicant data; do not make it public.
