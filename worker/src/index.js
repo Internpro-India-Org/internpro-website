@@ -88,7 +88,34 @@ function validate(body) {
   return application;
 }
 
+async function findExistingProgrammeApplication(env, application) {
+  const query = new URLSearchParams({
+    select: "*",
+    email: "eq." + application.email,
+    phone: "eq." + application.phone,
+    programme: "eq." + application.programme,
+    limit: "1"
+  });
+  const response = await fetch(
+    supabaseBaseUrl(env) + "/rest/v1/applications?" + query.toString(),
+    {
+      headers: {
+        "apikey": env.SUPABASE_SERVICE_ROLE_KEY,
+        "authorization": "Bearer " + env.SUPABASE_SERVICE_ROLE_KEY
+      }
+    }
+  );
+  if (!response.ok) throw new Error("Could not check for an existing application.");
+  const rows = await response.json();
+  return rows[0] || null;
+}
+
 async function saveToSupabase(env, application, idempotencyKey) {
+  // A person may apply to another programme, but not submit the same
+  // programme again with a new browser submission key.
+  const existingApplication = await findExistingProgrammeApplication(env, application);
+  if (existingApplication) return { record: existingApplication, duplicate: true };
+
   const response = await fetch(supabaseBaseUrl(env) + "/rest/v1/applications?on_conflict=idempotency_key", {
     method: "POST",
     headers: {
@@ -101,6 +128,10 @@ async function saveToSupabase(env, application, idempotencyKey) {
   });
   if (!response.ok) {
     const detail = await response.text();
+    // A concurrent request may have inserted the same programme application
+    // after the pre-check. The database trigger serializes this check.
+    const duplicate = await findExistingProgrammeApplication(env, application);
+    if (duplicate) return { record: duplicate, duplicate: true };
     throw new Error("Database save failed: " + detail.slice(0, 300));
   }
   const rows = await response.json();
