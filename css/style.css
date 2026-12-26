@@ -1230,12 +1230,22 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   line-height: 1;
   cursor: pointer;
 }
-.terms-dialog iframe {
-  display: block;
+.terms-dialog-body {
+  max-height: min(65vh, 650px);
+  overflow-y: auto;
+  padding: 22px;
+}
+.terms-dialog-body .terms-content {
   width: 100%;
-  height: min(65vh, 650px);
-  border: 0;
-  background: #fff;
+  max-width: none;
+  padding: 0;
+  box-shadow: none;
+}
+.terms-dialog-body .terms-content h2 {
+  margin-top: 24px;
+}
+.terms-dialog-body .terms-content p {
+  margin-bottom: 12px;
 }
 .terms-dialog-footer {
   justify-content: flex-end;
@@ -1252,7 +1262,8 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
     max-height: 92vh;
     border-radius: 14px;
   }
-  .terms-dialog iframe {
-    height: 68vh;
+  .terms-dialog-body {
+    max-height: 68vh;
+    padding: 16px;
   }
 }
