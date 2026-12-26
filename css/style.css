@@ -1267,3 +1267,211 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
     padding: 16px;
   }
 }
+
+/* Sunlight-friendly readability and stronger accessible contrast */
+:root {
+  --ink: #0b1733;
+  --muted: #465574;
+  --line: #c6d1e8;
+  --surface: #f7f9ff;
+}
+body {
+  color: var(--ink);
+  background: #f7f9ff;
+  font-size: 16px;
+  -webkit-text-size-adjust: 100%;
+}
+p, li {
+  text-shadow: none;
+}
+.section-heading p,
+.muted,
+.info-list p,
+.timeline-item p,
+.step p,
+.value-card p {
+  color: #465574;
+}
+.form-note {
+  color: #4b5875;
+  font-size: 13px;
+}
+.step-number {
+  color: #596987;
+}
+.footer {
+  color: #d5def2;
+}
+.footer > small {
+  color: #bdc9e2;
+}
+.brand small {
+  color: #d5def2;
+}
+.nav > a,
+.nav-drop > a {
+  color: #f5f7ff;
+}
+.nav a:hover,
+.nav a.active {
+  color: #72eaff;
+}
+.nav .nav-cta {
+  background: linear-gradient(110deg, #7130bd, #155acb);
+  color: #fff;
+}
+.btn-primary {
+  background: linear-gradient(105deg, #7130bd, #155acb);
+  color: #fff;
+}
+.btn-outline {
+  border: 2px solid #c4d5f7;
+  color: #fff;
+}
+.hero-copy > p,
+.page-hero > p,
+.detail-hero > p {
+  color: #e0e8f8;
+}
+.hero-points > div {
+  color: #edf3ff;
+}
+.eyebrow {
+  color: #f0f5ff;
+  border-color: #9bb5e8;
+}
+.kicker,
+.eyebrow:not(.hero .eyebrow) {
+  color: #08718b;
+}
+.hero .kicker,
+.page-hero .kicker,
+.detail-hero .kicker,
+.cta-band .kicker {
+  color: #70eaff;
+}
+.gradient-text {
+  background-image: linear-gradient(90deg, #00b8d4, #4b8cff 48%, #bd75ff);
+}
+.section .gradient-text,
+.two-col .gradient-text,
+.process-section .gradient-text {
+  background-image: linear-gradient(90deg, #006b83, #245bc1 52%, #7130a9);
+}
+.programme-card > p,
+.feature-list {
+  color: #e2eaff;
+}
+.tag {
+  color: #e0e9ff;
+}
+.skill-pills span {
+  color: #f1f5ff;
+  border-color: #8294c4;
+  background: #ffffff20;
+}
+.text-link {
+  color: #fff;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.card-art {
+  opacity: 0.85;
+}
+.application-form label,
+.contact-form label {
+  color: #182747;
+}
+.application-form input,
+.application-form select,
+.application-form textarea,
+.contact-form input,
+.contact-form select,
+.contact-form textarea {
+  border: 1.5px solid #9aa9c7;
+  background: #fff;
+  color: #101d39;
+}
+.application-form input::placeholder,
+.application-form textarea::placeholder,
+.contact-form input::placeholder,
+.contact-form textarea::placeholder {
+  color: #53617c;
+  opacity: 1;
+}
+.application-form input:focus,
+.application-form select:focus,
+.application-form textarea:focus,
+.contact-form input:focus,
+.contact-form select:focus,
+.contact-form textarea:focus {
+  border-color: #174fc1;
+  box-shadow: 0 0 0 3px #174fc133;
+}
+.terms-consent a,
+.terms-content a:not(.btn),
+.terms-consent a {
+  color: #174fc1;
+}
+.terms-content p {
+  color: #3e4c68;
+}
+.terms-dialog {
+  border: 1.5px solid #9aa9c7;
+  color: #101d39;
+}
+.terms-dialog-close {
+  color: #101d39;
+}
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid #ffbf2f;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 2px #07142f;
+}
+button:disabled {
+  opacity: 0.72;
+  cursor: not-allowed;
+}
+@media (max-width: 900px) {
+  .nav {
+    background: #06132e;
+    border-bottom: 2px solid #6f87b9;
+  }
+  .nav-drop .drop-menu {
+    background: #10234d;
+    border: 1px solid #526b9f;
+  }
+  .drop-menu a {
+    color: #f4f7ff;
+  }
+}
+@media (prefers-contrast: more) {
+  :root {
+    --ink: #000;
+    --muted: #26334d;
+    --line: #7b89a5;
+  }
+  .btn-primary,
+  .nav .nav-cta {
+    background: #452080;
+    border: 2px solid #fff;
+  }
+  .programme-card,
+  .contact-card,
+  .hero,
+  .page-hero,
+  .detail-hero,
+  .cta-band {
+    border: 1px solid #fff;
+  }
+}
+@media (forced-colors: active) {
+  a, button, input, select, textarea {
+    forced-color-adjust: auto;
+  }
+}
+
