@@ -1161,3 +1161,31 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
     min-height: 0;
   }
 }
+
+
+/* Application terms page */
+.terms-consent {
+  align-items: flex-start;
+  line-height: 1.65;
+}
+.terms-consent input {
+  flex: 0 0 auto;
+  margin-top: 4px;
+}
+.terms-consent a,
+.terms-content a:not(.btn) {
+  color: #356fe8;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.terms-content {
+  line-height: 1.75;
+}
+.terms-content h2 {
+  margin: 28px 0 8px;
+  font: 700 22px "Space Grotesk", sans-serif;
+  color: var(--ink);
+}
+.terms-content p {
+  color: #53617f;
+}
