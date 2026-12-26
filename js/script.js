@@ -102,11 +102,17 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         try { sessionStorage.removeItem(storageKey); } catch (_) {}
-        applicationForm.reset();
         message.classList.add("success-message");
-        message.textContent = result.googleSheetsSynced
-          ? "Thank you! Your application has been received successfully."
-          : "Thank you! Your application is safely received. The spreadsheet copy is pending and will be retried automatically.";
+        if (result.duplicate) {
+          // Keep the applicant's entries visible and clearly acknowledge the existing application.
+          message.textContent = result.message ||
+            "Application already received. We have already received your application for this programme. You do not need to submit it again. Our team will review it and contact you if you are shortlisted.";
+        } else {
+          applicationForm.reset();
+          message.textContent = result.googleSheetsSynced
+            ? "Thank you! Your application has been received successfully."
+            : "Thank you! Your application is safely received. The spreadsheet copy is pending and will be retried automatically.";
+        }
       } catch (error) {
         message.textContent = error.message || "A network error occurred. Please try again.";
       } finally {
