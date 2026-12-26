@@ -56,3 +56,8 @@ The website describes digital marketing learning areas, including search engine 
 
 - Sitemap: https://internpro-website.internproindia.workers.dev/sitemap.xml
 - Robots: https://internpro-website.internproindia.workers.dev/robots.txt
+
+
+## Business Services
+- Our Services: https://internpro-website.internproindia.workers.dev/services.html
+- Services include Web Development, Digital Marketing, HR Solutions, and AI & Automation for businesses.

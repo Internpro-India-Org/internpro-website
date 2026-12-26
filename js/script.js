@@ -167,4 +167,71 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     });
   }
+
+  
+  // Business services enquiry: securely reuse the existing contact API and contact_messages table.
+  const serviceEnquiryForm = document.getElementById("serviceEnquiryForm");
+  if (serviceEnquiryForm) {
+    serviceEnquiryForm.addEventListener("submit", async event => {
+      event.preventDefault();
+      if (!serviceEnquiryForm.reportValidity()) return;
+      const message = document.getElementById("serviceFormMessage");
+      const submitButton = serviceEnquiryForm.querySelector('button[type="submit"]');
+      const originalButtonText = submitButton.innerHTML;
+      const formData = new FormData(serviceEnquiryForm);
+      const requirement = [
+        "Business services enquiry",
+        "Business: " + (String(formData.get("business") || "").trim() || "Not provided"),
+        "Phone / WhatsApp: " + (String(formData.get("phone") || "").trim() || "Not provided"),
+        "Service: " + String(formData.get("service") || ""),
+        "Requirement:",
+        String(formData.get("message") || "").trim()
+      ].join("\n");
+      const payload = {
+        name: String(formData.get("name") || "").trim(),
+        email: String(formData.get("email") || "").trim(),
+        message: requirement,
+        website: String(formData.get("website") || "")
+      };
+      submitButton.disabled = true;
+      submitButton.textContent = "Sending…";
+      message.textContent = "Submitting your enquiry securely…";
+      try {
+        const endpoint = window.INTERNPRO_CONTACT_API_URL;
+        if (!endpoint || endpoint.includes("YOUR_")) throw new Error("The enquiry service is not configured yet. Please try again later.");
+        const response = await fetch(endpoint, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok || !result.ok) throw new Error(result.error || "We could not submit your enquiry. Please try again.");
+        serviceEnquiryForm.reset();
+        message.textContent = result.message || "Your enquiry has been received. Thank you!";
+      } catch (error) {
+        message.textContent = error.message || "A network error occurred. Please try again.";
+      } finally {
+        submitButton.disabled = false;
+        submitButton.innerHTML = originalButtonText;
+      }
+    });
+  }
+
+  document.querySelectorAll(".business-select").forEach(button => {
+    button.addEventListener("click", () => {
+      const service = button.closest("[data-service]")?.dataset.service;
+      const select = document.getElementById("serviceSelect");
+      if (service && select) select.value = service;
+      document.getElementById("service-enquiry")?.scrollIntoView({ behavior: "smooth" });
+    });
+  });
+
+  document.querySelectorAll(".services-faq details").forEach(item => {
+    item.addEventListener("toggle", () => {
+      if (item.open) document.querySelectorAll(".services-faq details").forEach(other => {
+        if (other !== item) other.open = false;
+      });
+    });
+  });
+
 });
