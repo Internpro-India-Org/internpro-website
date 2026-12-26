@@ -287,24 +287,34 @@ export default {
 
       let googleSheetsSynced = false;
       let syncMessage = "Saved securely. A Google Sheets copy is queued for automatic retry.";
-      try {
-        await syncOneToSheet(env, saved);
-        googleSheetsSynced = true;
-        syncMessage = "Saved successfully.";
-      } catch (error) {
-        await fetch(supabaseBaseUrl(env) +
-          "/rest/v1/applications?id=eq." + encodeURIComponent(saved.id), {
-          method: "PATCH",
-          headers: {
-            "apikey": env.SUPABASE_SERVICE_ROLE_KEY,
-            "authorization": "Bearer " + env.SUPABASE_SERVICE_ROLE_KEY,
-            "content-type": "application/json",
-            "prefer": "return=minimal"
-          },
-          body: JSON.stringify({ google_sheet_last_error: String(error.message).slice(0, 500) })
-        });
+      // Never send an already-existing application to Sheets again.
+      if (!saveResult.duplicate) {
+        try {
+          await syncOneToSheet(env, saved);
+          googleSheetsSynced = true;
+          syncMessage = "Saved successfully.";
+        } catch (error) {
+          await fetch(supabaseBaseUrl(env) +
+            "/rest/v1/applications?id=eq." + encodeURIComponent(saved.id), {
+            method: "PATCH",
+            headers: {
+              "apikey": env.SUPABASE_SERVICE_ROLE_KEY,
+              "authorization": "Bearer " + env.SUPABASE_SERVICE_ROLE_KEY,
+              "content-type": "application/json",
+              "prefer": "return=minimal"
+            },
+            body: JSON.stringify({ google_sheet_last_error: String(error.message).slice(0, 500) })
+          });
+        }
       }
-      return json({ ok: true, duplicate: saveResult.duplicate, googleSheetsSynced, message: saveResult.duplicate ? "This application was already received." : syncMessage }, saveResult.duplicate ? 200 : 201, corsOrigin);
+      return json({
+        ok: true,
+        duplicate: saveResult.duplicate,
+        googleSheetsSynced,
+        message: saveResult.duplicate
+          ? "Application already received. We have already received your application for this programme. You do not need to submit it again."
+          : syncMessage
+      }, saveResult.duplicate ? 200 : 201, corsOrigin);
     } catch (error) {
       const message = error instanceof SyntaxError ? "Invalid submission." : error.message;
       // Return client/input errors with 4xx statuses instead of misreporting them as server failures.
