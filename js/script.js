@@ -27,6 +27,25 @@ document.addEventListener("DOMContentLoaded", () => {
     if (requested && [...programmeSelect.options].some(o => o.value === requested)) programmeSelect.value = requested;
   }
 
+  const termsDialog = document.getElementById("applicationTermsDialog");
+  const openTermsLink = document.getElementById("openApplicationTerms");
+  const closeTermsButtons = [
+    document.getElementById("closeApplicationTerms"),
+    document.getElementById("acceptTermsClose")
+  ];
+  if (termsDialog && openTermsLink) {
+    openTermsLink.addEventListener("click", event => {
+      event.preventDefault();
+      if (typeof termsDialog.showModal === "function") termsDialog.showModal();
+    });
+    closeTermsButtons.filter(Boolean).forEach(button => {
+      button.addEventListener("click", () => termsDialog.close());
+    });
+    termsDialog.addEventListener("click", event => {
+      if (event.target === termsDialog) termsDialog.close();
+    });
+  }
+
   const applicationForm = document.getElementById("applicationForm");
   if (applicationForm) {
     applicationForm.addEventListener("submit", async event => {
