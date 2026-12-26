@@ -51,6 +51,17 @@ document.addEventListener("DOMContentLoaded", () => {
         website: String(formData.get("website") || "")
       };
 
+      // Reuse the same key for retries of an unchanged submission, including after a page refresh.
+      const fingerprint = JSON.stringify(payload);
+      const storageKey = "internpro-application-pending";
+      let pending = null;
+      try { pending = JSON.parse(sessionStorage.getItem(storageKey) || "null"); } catch (_) {}
+      if (!pending || pending.fingerprint !== fingerprint || !pending.key) {
+        pending = { fingerprint, key: crypto.randomUUID() };
+        try { sessionStorage.setItem(storageKey, JSON.stringify(pending)); } catch (_) {}
+      }
+      payload.idempotency_key = pending.key;
+
       submitButton.disabled = true;
       submitButton.textContent = "Submitting…";
       message.classList.remove("success-message");
@@ -71,6 +82,7 @@ document.addEventListener("DOMContentLoaded", () => {
           throw new Error(result.error || "We could not submit your application. Please try again.");
         }
 
+        try { sessionStorage.removeItem(storageKey); } catch (_) {}
         applicationForm.reset();
         message.classList.add("success-message");
         message.textContent = result.googleSheetsSynced

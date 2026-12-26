@@ -89,24 +89,36 @@ function validate(body) {
   return application;
 }
 
-async function saveToSupabase(env, application) {
-  const response = await fetch(supabaseBaseUrl(env) + "/rest/v1/applications", {
+async function saveToSupabase(env, application, idempotencyKey) {
+  const response = await fetch(supabaseBaseUrl(env) + "/rest/v1/applications?on_conflict=idempotency_key", {
     method: "POST",
     headers: {
       "apikey": env.SUPABASE_SERVICE_ROLE_KEY,
       "authorization": "Bearer " + env.SUPABASE_SERVICE_ROLE_KEY,
       "content-type": "application/json",
-      "prefer": "return=representation"
+      "prefer": "resolution=ignore-duplicates,return=representation"
     },
-    body: JSON.stringify(application)
+    body: JSON.stringify({ ...application, idempotency_key: idempotencyKey })
   });
   if (!response.ok) {
     const detail = await response.text();
     throw new Error("Database save failed: " + detail.slice(0, 300));
   }
   const rows = await response.json();
-  if (!rows[0]?.id) throw new Error("Database did not confirm the application save.");
-  return rows[0];
+  if (rows[0]?.id) return { record: rows[0], duplicate: false };
+
+  // A unique idempotency key means this submission was already saved.
+  const existingResponse = await fetch(supabaseBaseUrl(env) +
+    "/rest/v1/applications?idempotency_key=eq." + encodeURIComponent(idempotencyKey) + "&select=*&limit=1", {
+    headers: {
+      "apikey": env.SUPABASE_SERVICE_ROLE_KEY,
+      "authorization": "Bearer " + env.SUPABASE_SERVICE_ROLE_KEY
+    }
+  });
+  if (!existingResponse.ok) throw new Error("Could not verify the previous application submission.");
+  const existingRows = await existingResponse.json();
+  if (!existingRows[0]?.id) throw new Error("Database did not confirm the application save.");
+  return { record: existingRows[0], duplicate: true };
 }
 
 async function saveContactToSupabase(env, contact) {
@@ -236,7 +248,12 @@ export default {
         return json({ ok: true, message: "Your message has been received. Thank you for contacting INTERNPRO INDIA." }, 201, corsOrigin);
       }
       const application = validate(body);
-      const saved = await saveToSupabase(env, application);
+      const idempotencyKey = clean(body.idempotency_key, 64);
+      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(idempotencyKey)) {
+        throw new Error("A valid submission key is required. Please refresh the page and try again.");
+      }
+      const saveResult = await saveToSupabase(env, application, idempotencyKey);
+      const saved = saveResult.record;
 
       let googleSheetsSynced = false;
       let syncMessage = "Saved securely. A Google Sheets copy is queued for automatic retry.";
@@ -257,7 +274,7 @@ export default {
           body: JSON.stringify({ google_sheet_last_error: String(error.message).slice(0, 500) })
         });
       }
-      return json({ ok: true, googleSheetsSynced, message: syncMessage }, 201, corsOrigin);
+      return json({ ok: true, duplicate: saveResult.duplicate, googleSheetsSynced, message: saveResult.duplicate ? "This application was already received." : syncMessage }, saveResult.duplicate ? 200 : 201, corsOrigin);
     } catch (error) {
       const message = error instanceof SyntaxError ? "Invalid submission." : error.message;
       const status = /Please |Consent/.test(message) ? 400 : 500;
