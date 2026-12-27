@@ -2266,3 +2266,20 @@ button, a, input, select, textarea { touch-action: manipulation; }
   html { scroll-behavior: auto; }
   .hero-art, .services-hero-art { transform: none; }
 }
+
+
+/* Expanded Digital Marketing service catalogue */
+.digital-marketing-detail{max-width:1250px;margin:42px auto 0;padding:34px;border:1px solid #b6c7e2;border-radius:24px;background:linear-gradient(145deg,#f4f8ff,#fff 58%,#edf5ff);box-shadow:0 18px 42px #14225512}
+.dm-detail-heading{max-width:760px;margin:0 auto 28px;text-align:center}
+.dm-detail-heading h3{font:700 clamp(25px,3vw,36px)/1.15 "Space Grotesk";color:#142344;margin:12px 0}
+.dm-detail-heading>p{font-size:14px;line-height:1.8;color:#30415f;margin:0}
+.dm-service-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.dm-service-item{min-width:0;padding:23px;border:1px solid #c0cde0;border-radius:17px;background:#fff;box-shadow:0 9px 22px #1422550b}
+.dm-service-number{font-size:9px;font-weight:800;letter-spacing:1.4px;color:#174b9a}
+.dm-service-item h4{font:700 19px "Space Grotesk";color:#142344;margin:9px 0}
+.dm-service-item p{font-size:12px;line-height:1.7;color:#40516d;margin:0 0 12px}
+.dm-service-item ul{list-style:none;display:grid;gap:7px;margin:0;padding:0}
+.dm-service-item li{position:relative;padding-left:17px;font-size:11px;line-height:1.55;color:#263653}
+.dm-service-item li:before{content:"↗";position:absolute;left:0;color:#0757b8;font-weight:800}
+.dm-detail-note{margin:18px 0 0;color:#465675;font-size:11px;line-height:1.7}
+@media(max-width:620px){.digital-marketing-detail{margin:30px 0 0;padding:20px 14px;border-radius:18px}.dm-service-grid{grid-template-columns:minmax(0,1fr)}.dm-service-item{padding:20px}}
