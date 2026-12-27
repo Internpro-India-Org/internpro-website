@@ -110,3 +110,36 @@
 @media(max-width:900px){.home-business-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.agentic-steps{grid-template-columns:repeat(2,minmax(0,1fr))}.agentic-analytics-panel{grid-template-columns:1fr}}
 @media(max-width:620px){.home-business-grid,.business-use-case-grid,.agentic-tool-grid,.agentic-steps{grid-template-columns:1fr}.home-business-card p,.agentic-tool-card p{min-height:0}.agentic-analytics-list{grid-template-columns:1fr}.services-chatbot-launcher{right:14px;bottom:14px;padding:11px 14px}.services-chatbot-panel{right:14px;bottom:75px;height:min(560px,calc(100dvh - 100px))}}
 @media(prefers-reduced-motion:reduce){.home-business-card{transition:none}}
+
+
+/* Modern Business Solutions hub — aligned with the hybrid ecosystem homepage */
+.business-hub-hero{min-height:610px}
+.business-hub-hero .hero-copy{max-width:700px}
+.business-hub-hero .hero-copy>p{max-width:650px}
+.business-hub-art{min-height:450px}
+.business-hub-core{position:relative;z-index:2;width:260px;height:260px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#fff;background:radial-gradient(circle at 35% 25%,#345b9d,#10254f 65%,#091733);border:1px solid #72dff0a8;box-shadow:0 25px 80px #0008,0 0 65px #24cde955,inset 0 0 35px #fff1;transform:rotate(-5deg)}
+.business-hub-core>span{width:62px;height:62px;display:grid;place-items:center;border:2px solid #36d9f1;border-radius:18px;color:#36d9f1;font:700 30px "Space Grotesk";margin-bottom:14px}
+.business-hub-core>b{font:700 18px/1.15 "Space Grotesk";letter-spacing:1px}
+.business-hub-core>small{margin-top:12px;color:#b9d4ff;font-size:9px;font-weight:800;letter-spacing:1.2px}
+.business-hub-divisions{background:linear-gradient(135deg,#f5f8ff,#eaf1ff)}
+.business-hub-priority{background:#fff}
+.business-hub-feature-grid{max-width:1180px;margin:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.business-hub-feature{min-height:250px;padding:29px;border:1px solid #a8b9d4;border-radius:20px;background:linear-gradient(145deg,#fff,#f1f6ff);box-shadow:0 14px 34px #14225510;transition:transform .2s ease,box-shadow .2s ease}
+.business-hub-feature:hover{transform:translateY(-5px);box-shadow:0 22px 42px #14225518}
+.business-hub-feature>span{display:block;color:#174b9a;font-size:10px;font-weight:800;letter-spacing:1.3px;margin-bottom:22px}
+.business-hub-feature h3{margin:0 0 10px;color:#142344;font:700 22px "Space Grotesk"}
+.business-hub-feature p{color:#30415f;font-size:13px;line-height:1.8;margin:0 0 22px}
+.business-hub-feature a{color:#0647a6;font-size:12px;font-weight:800;text-decoration:underline;text-underline-offset:4px}
+.business-hub-process{background:linear-gradient(135deg,#eef3ff,#e5edff)}
+.business-hub-steps{max-width:1180px;margin:auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.business-hub-steps article{padding:25px;border:1px solid #b0bfd9;border-radius:18px;background:#fff}
+.business-hub-steps article>b{display:grid;place-items:center;width:42px;height:42px;margin-bottom:18px;border-radius:13px;background:#e6f5ff;color:#0757a5;font:700 14px "Space Grotesk"}
+.business-hub-steps h3{margin:0 0 8px;color:#142344;font:700 18px "Space Grotesk"}
+.business-hub-steps p{margin:0;color:#30415f;font-size:12px;line-height:1.75}
+.business-hub-cta{padding-top:0;background:linear-gradient(135deg,#eef3ff,#e5edff)}
+.business-hub-cta-inner{max-width:1180px;margin:auto;padding:42px 48px;border-radius:26px;background:linear-gradient(110deg,#0a1a3c,#1c2760 65%,#462c82);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:30px;box-shadow:0 22px 50px #14225526}
+.business-hub-cta-inner h2{margin:12px 0;font:700 clamp(30px,4vw,44px)/1.12 "Space Grotesk";letter-spacing:-1.4px}
+.business-hub-cta-inner p{max-width:650px;color:#d4def5;line-height:1.8;font-size:14px}
+.business-hub-cta-inner .btn{flex:0 0 auto}
+@media(max-width:900px){.business-hub-feature-grid{grid-template-columns:1fr 1fr}.business-hub-steps{grid-template-columns:1fr 1fr}.business-hub-cta-inner{align-items:flex-start;flex-direction:column}}
+@media(max-width:620px){.business-hub-hero{padding-top:55px}.business-hub-art{height:350px;min-height:350px}.business-hub-core{width:210px;height:210px}.business-hub-feature-grid,.business-hub-steps{grid-template-columns:1fr}.business-hub-feature{min-height:0}.business-hub-cta-inner{padding:28px 22px}.business-hub-cta-inner .btn{width:100%}}

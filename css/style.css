@@ -104,15 +104,17 @@ textarea {
 .drop-menu {
   display: none;
   position: absolute;
-  top: 28px;
+  top: 100%;
   left: -16px;
-  min-width: 190px;
+  min-width: 210px;
   padding: 10px;
   background: #101f46;
   border: 1px solid #263b70;
   border-radius: 14px;
   box-shadow: var(--shadow);
+  z-index: 100;
 }
+/* The submenu starts flush against its trigger: no dead hover gap. */
 .drop-menu a {
   display: block;
   padding: 11px;
