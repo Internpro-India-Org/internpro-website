@@ -186,54 +186,38 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   
-  // Business services enquiry: securely reuse the existing contact API and contact_messages table.
-  const serviceEnquiryForm = document.getElementById("serviceEnquiryForm");
+  // Free Quote requests use a dedicated database table and email alert workflow.
+  const serviceEnquiryForm = document.getElementById('serviceEnquiryForm');
   if (serviceEnquiryForm) {
-    serviceEnquiryForm.addEventListener("submit", async event => {
+    serviceEnquiryForm.addEventListener('submit', async event => {
       event.preventDefault();
       if (!serviceEnquiryForm.reportValidity()) return;
-      const message = document.getElementById("serviceFormMessage");
+      const message = document.getElementById('serviceFormMessage');
       const submitButton = serviceEnquiryForm.querySelector('button[type="submit"]');
       const originalButtonText = submitButton.innerHTML;
       const formData = new FormData(serviceEnquiryForm);
-      const requirement = [
-        "Business services enquiry",
-        "Business: " + (String(formData.get("business") || "").trim() || "Not provided"),
-        "Phone / WhatsApp: " + (String(formData.get("phone") || "").trim() || "Not provided"),
-        "Service: " + String(formData.get("service") || ""),
-        "Requirement:",
-        String(formData.get("message") || "").trim()
-      ].join("\n");
-      const payload = {
-        name: String(formData.get("name") || "").trim(),
-        email: String(formData.get("email") || "").trim(),
-        message: requirement,
-        website: String(formData.get("website") || "")
-      };
-      submitButton.disabled = true;
-      submitButton.textContent = "Sending…";
-      message.textContent = "Submitting your enquiry securely…";
+      const payload = { name:String(formData.get('name')||'').trim(), business:String(formData.get('business')||'').trim(), email:String(formData.get('email')||'').trim(), phone:String(formData.get('phone')||'').trim(), service:String(formData.get('service')||''), message:String(formData.get('message')||'').trim(), website:String(formData.get('website')||'') };
+      const fingerprint = JSON.stringify(payload);
+      const storageKey = 'internpro-quote-pending';
+      let pending = null; try { pending = JSON.parse(sessionStorage.getItem(storageKey)||'null'); } catch (_) {}
+      if (!pending || pending.fingerprint !== fingerprint || !pending.key) { pending = {fingerprint,key:crypto.randomUUID()}; try {sessionStorage.setItem(storageKey,JSON.stringify(pending));} catch (_) {} }
+      payload.idempotency_key = pending.key;
+      submitButton.disabled = true; submitButton.textContent = 'Submitting…';
+      message.classList.remove('success-message'); message.textContent = 'Saving your quote request securely…';
       try {
-        const endpoint = window.INTERNPRO_CONTACT_API_URL;
-        if (!endpoint || endpoint.includes("YOUR_")) throw new Error("The enquiry service is not configured yet. Please try again later.");
-        const response = await fetch(endpoint, {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify(payload)
-        });
-        const result = await response.json().catch(() => ({}));
-        if (!response.ok || !result.ok) throw new Error(result.error || "We could not submit your enquiry. Please try again.");
-        serviceEnquiryForm.reset();
-        message.textContent = result.message || "Your enquiry has been received. Thank you!";
-      } catch (error) {
-        message.textContent = error.message || "A network error occurred. Please try again.";
-      } finally {
-        submitButton.disabled = false;
-        submitButton.innerHTML = originalButtonText;
-      }
+        const endpoint = window.INTERNPRO_QUOTES_API_URL;
+        if (!endpoint || endpoint.includes('YOUR_')) throw new Error('The quote service is not configured yet. Please try again later.');
+        const response = await fetch(endpoint,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(payload)});
+        const result = await response.json().catch(()=>({}));
+        if (!response.ok || !result.ok) throw new Error(result.error || 'We could not submit your quote request. Please try again.');
+        try {sessionStorage.removeItem(storageKey);} catch (_) {}
+        serviceEnquiryForm.reset(); message.classList.add('success-message');
+        message.textContent = result.message || 'Your quote request has been received.';
+        if (!result.notificationSent) message.textContent += ' Your request is safely saved; our email alert will be retried automatically.';
+      } catch (error) { message.textContent = error.message || 'A network error occurred. Please try again.'; }
+      finally { submitButton.disabled = false; submitButton.innerHTML = originalButtonText; }
     });
   }
-
   document.querySelectorAll(".business-select").forEach(button => {
     button.addEventListener("click", () => {
       const service = button.closest("[data-service]")?.dataset.service;

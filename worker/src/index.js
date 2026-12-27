@@ -180,6 +180,39 @@ function validateContact(body) {
   return contact;
 }
 
+function validateQuote(body) {
+  const quote = { full_name: clean(body.name, 120), business_name: clean(body.business, 160), email: clean(body.email, 254).toLowerCase(), phone: clean(body.phone, 30), service: clean(body.service, 60), project_details: clean(body.message, 2500) };
+  if (quote.full_name.length < 2) throw new Error('Please enter your name.');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(quote.email)) throw new Error('Please enter a valid email address.');
+  if (!['Web Development','Digital Marketing','HR Solutions','AI & Automation','Multiple Services','Not sure yet'].includes(quote.service)) throw new Error('Please select a valid service.');
+  if (quote.project_details.length < 10) throw new Error('Please describe your requirement in at least 10 characters.');
+  return quote;
+}
+
+async function saveQuoteToSupabase(env, quote, idempotencyKey) {
+  const response = await fetch(supabaseBaseUrl(env) + '/rest/v1/quote_requests?on_conflict=idempotency_key', { method:'POST', headers:{ apikey:env.SUPABASE_SERVICE_ROLE_KEY, authorization:'Bearer '+env.SUPABASE_SERVICE_ROLE_KEY, 'content-type':'application/json', prefer:'resolution=ignore-duplicates,return=representation' }, body:JSON.stringify({ ...quote, idempotency_key:idempotencyKey }) });
+  if (!response.ok) throw new Error('Quote database save failed: ' + (await response.text()).slice(0,250));
+  const rows = await response.json(); if (rows[0]?.id) return { record:rows[0], duplicate:false };
+  const existing = await fetch(supabaseBaseUrl(env) + '/rest/v1/quote_requests?idempotency_key=eq.'+encodeURIComponent(idempotencyKey)+'&select=*&limit=1', { headers:{apikey:env.SUPABASE_SERVICE_ROLE_KEY, authorization:'Bearer '+env.SUPABASE_SERVICE_ROLE_KEY} });
+  if (!existing.ok) throw new Error('Could not verify the previous quote submission.');
+  const found = await existing.json(); if (!found[0]?.id) throw new Error('Database did not confirm the quote save.');
+  return { record:found[0], duplicate:true };
+}
+
+async function notifyQuoteByEmail(env, quote) {
+  if (!env.GOOGLE_SHEETS_WEBHOOK_URL || !env.GOOGLE_SHEETS_WEBHOOK_SECRET) throw new Error('Email notification service is not configured.');
+  const response = await fetch(env.GOOGLE_SHEETS_WEBHOOK_URL, { method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify({secret:env.GOOGLE_SHEETS_WEBHOOK_SECRET, quoteNotification:quote}) });
+  if (!response.ok) throw new Error('Email notification service returned HTTP '+response.status);
+  const result = await response.json(); if (!result.ok) throw new Error(result.error || 'Email notification was not confirmed.');
+  const update = await fetch(supabaseBaseUrl(env)+'/rest/v1/quote_requests?id=eq.'+encodeURIComponent(quote.id), { method:'PATCH', headers:{apikey:env.SUPABASE_SERVICE_ROLE_KEY, authorization:'Bearer '+env.SUPABASE_SERVICE_ROLE_KEY, 'content-type':'application/json', prefer:'return=minimal'}, body:JSON.stringify({notification_sent_at:new Date().toISOString(), notification_error:null}) });
+  if (!update.ok) throw new Error('Email sent, but notification status could not be saved.');
+}
+
+async function retryPendingQuoteNotifications(env, limit=20) {
+  const response = await fetch(supabaseBaseUrl(env)+'/rest/v1/quote_requests?select=*&notification_sent_at=is.null&order=created_at.asc&limit='+limit, {headers:{apikey:env.SUPABASE_SERVICE_ROLE_KEY, authorization:'Bearer '+env.SUPABASE_SERVICE_ROLE_KEY}});
+  if (!response.ok) throw new Error('Could not load pending quote notifications.');
+  for (const quote of await response.json()) { try { await notifyQuoteByEmail(env,quote); } catch(error) { await fetch(supabaseBaseUrl(env)+'/rest/v1/quote_requests?id=eq.'+encodeURIComponent(quote.id), {method:'PATCH',headers:{apikey:env.SUPABASE_SERVICE_ROLE_KEY,authorization:'Bearer '+env.SUPABASE_SERVICE_ROLE_KEY,'content-type':'application/json',prefer:'return=minimal'},body:JSON.stringify({notification_error:String(error.message).slice(0,500)})}); } }
+}
 async function syncOneToSheet(env, record) {
   if (!env.GOOGLE_SHEETS_WEBHOOK_URL || !env.GOOGLE_SHEETS_WEBHOOK_SECRET) {
     throw new Error("Google Sheets integration is not configured.");
@@ -254,7 +287,7 @@ export default {
       }});
     }
     const pathname = new URL(request.url).pathname;
-    if (!["/api/applications", "/api/contact"].includes(pathname) || request.method !== "POST") {
+    if (!["/api/applications", "/api/contact", "/api/quotes"].includes(pathname) || request.method !== "POST") {
       return json({ error: "Not found." }, 404, corsOrigin);
     }
     if (!origin || origin !== allowedOrigin) return json({ error: "Origin not allowed." }, 403, corsOrigin);
@@ -276,6 +309,20 @@ export default {
         const contact = validateContact(body);
         await saveContactToSupabase(env, contact);
         return json({ ok: true, message: "Your message has been received. Thank you for contacting INTERNPRO INDIA." }, 201, corsOrigin);
+      }
+      if (pathname === "/api/quotes") {
+        const quote = validateQuote(body);
+        const key = clean(body.idempotency_key, 64);
+        if (!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(key)) throw new Error("A valid submission key is required. Please refresh the page and try again.");
+        const saved = await saveQuoteToSupabase(env, quote, key);
+        let notificationSent = Boolean(saved.record.notification_sent_at);
+        if (!notificationSent) {
+          try { await notifyQuoteByEmail(env, saved.record); notificationSent = true; }
+          catch(error) {
+            await fetch(supabaseBaseUrl(env)+"/rest/v1/quote_requests?id=eq."+encodeURIComponent(saved.record.id), {method:"PATCH",headers:{apikey:env.SUPABASE_SERVICE_ROLE_KEY,authorization:"Bearer "+env.SUPABASE_SERVICE_ROLE_KEY,"content-type":"application/json",prefer:"return=minimal"},body:JSON.stringify({notification_error:String(error.message).slice(0,500)})});
+          }
+        }
+        return json({ok:true,duplicate:saved.duplicate,notificationSent,message:saved.duplicate?"We have already received this quote request.":"Your quote request has been saved. Our team will contact you soon."}, saved.duplicate?200:201, corsOrigin);
       }
       const application = validate(body);
       const idempotencyKey = clean(body.idempotency_key, 64);
@@ -332,6 +379,6 @@ export default {
   },
 
   async scheduled(_event, env, ctx) {
-    ctx.waitUntil(syncPending(env));
+    ctx.waitUntil(Promise.all([syncPending(env), retryPendingQuoteNotifications(env)]));
   }
 };

@@ -4,3 +4,6 @@ window.INTERNPRO_APPLICATION_API_URL = "https://internpro-application-api.intern
 
 // Contact form endpoint handled by the same Cloudflare Worker.
 window.INTERNPRO_CONTACT_API_URL = "https://internpro-application-api.internproindia.workers.dev/api/contact";
+
+// Dedicated endpoint for Free Quote requests and client enquiry notifications.
+window.INTERNPRO_QUOTES_API_URL = 'https://internpro-application-api.internproindia.workers.dev/api/quotes';

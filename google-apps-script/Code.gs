@@ -12,6 +12,9 @@ function doPost(e) {
     if (!payload.secret || payload.secret !== props.getProperty("GOOGLE_SHEETS_WEBHOOK_SECRET")) {
       return output({ ok: false, error: "Unauthorized" });
     }
+    if (payload.quoteNotification) {
+      return sendQuoteNotification(payload.quoteNotification, props, lock);
+    }
     var app = payload.application || {};
     if (!app.id || !app.full_name || !app.email) {
       return output({ ok: false, error: "Invalid application payload" });
@@ -67,4 +70,26 @@ function safeCell(value) {
 function output(value) {
   return ContentService.createTextOutput(JSON.stringify(value))
     .setMimeType(ContentService.MimeType.JSON);
+}
+
+/** Send a new Free Quote alert and deduplicate retries by quote ID. */
+function sendQuoteNotification(quote, props, lock) {
+  if (!quote.id || !quote.full_name || !quote.email || !quote.service) return output({ok:false,error:'Invalid quote notification payload'});
+  lock.waitLock(10000);
+  var spreadsheet = SpreadsheetApp.openById(props.getProperty('SPREADSHEET_ID'));
+  var log = spreadsheet.getSheetByName('Quote Notifications') || spreadsheet.insertSheet('Quote Notifications');
+  if (log.getLastRow() === 0) log.appendRow(['Quote ID','Email sent at']);
+  var lastRow = log.getLastRow();
+  if (lastRow > 1) { var ids = log.getRange(2,1,lastRow-1,1).getValues().flat(); if (ids.indexOf(quote.id) !== -1) return output({ok:true,duplicate:true}); }
+  var recipient = props.getProperty('QUOTE_NOTIFICATION_EMAIL') || 'internproindia@gmail.com';
+  var subject = 'New Free Quote Request — ' + quote.service;
+  var body = ['A new Free Quote request has been submitted on INTERNPRO INDIA.','', 'Name: '+quote.full_name,'Business: '+(quote.business_name||'Not provided'),'Email: '+quote.email,'Phone / WhatsApp: '+(quote.phone||'Not provided'),'Service: '+quote.service,'','Project requirement:',quote.project_details||'','','Quote ID: '+quote.id,'Received: '+(quote.created_at||new Date().toISOString()),'','Open Supabase → Table Editor → quote_requests to manage this lead.'].join('\n');
+  var html = '<h2>New Free Quote Request</h2><p>A new business enquiry has arrived for INTERNPRO INDIA.</p><table cellpadding="6" cellspacing="0"><tr><td><b>Name</b></td><td>'+htmlEscape(quote.full_name)+'</td></tr><tr><td><b>Business</b></td><td>'+htmlEscape(quote.business_name||'Not provided')+'</td></tr><tr><td><b>Email</b></td><td>'+htmlEscape(quote.email)+'</td></tr><tr><td><b>Phone</b></td><td>'+htmlEscape(quote.phone||'Not provided')+'</td></tr><tr><td><b>Service</b></td><td>'+htmlEscape(quote.service)+'</td></tr></table><h3>Project requirement</h3><p>'+htmlEscape(quote.project_details||'').replace(/\n/g,'<br>')+'</p><p><small>Quote ID: '+htmlEscape(quote.id)+'</small></p>';
+  MailApp.sendEmail({to:recipient,subject:subject,body:body,htmlBody:html,name:'INTERNPRO INDIA'});
+  log.appendRow([quote.id,new Date()]);
+  return output({ok:true});
+}
+
+function htmlEscape(value) {
+  return String(value==null?'':value).replace(/[&<>"']/g,function(ch){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch];});
 }
