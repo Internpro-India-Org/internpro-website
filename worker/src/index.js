@@ -180,6 +180,14 @@ function validateContact(body) {
   return contact;
 }
 
+function safeDiagnosticMessage(error) {
+  // Never log request bodies, credentials, or full upstream responses.
+  return String(error?.message || error || "Unknown error")
+    .replace(/(service[_ -]?role[_ -]?key|authorization|bearer)\s*[:=]?\s*[^\s,;]+/gi, "$1=[REDACTED]")
+    .replace(/eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/g, "[REDACTED_TOKEN]")
+    .slice(0, 500);
+}
+
 function validateQuote(body) {
   const quote = { full_name: clean(body.name, 120), business_name: clean(body.business, 160), email: clean(body.email, 254).toLowerCase(), phone: clean(body.phone, 30), service: clean(body.service, 60), project_details: clean(body.message, 2500) };
   if (quote.full_name.length < 2) throw new Error('Please enter your name.');
@@ -364,8 +372,15 @@ export default {
       }, saveResult.duplicate ? 200 : 201, corsOrigin);
     } catch (error) {
       const message = error instanceof SyntaxError ? "Invalid submission." : error.message;
+      // Log bounded, redacted diagnostics for quote failures without logging submitted personal data.
+      if (pathname === "/api/quotes" && !(error instanceof SyntaxError) &&
+          !/^(Please |Consent|A valid submission key is required|Invalid submission)/.test(message)) {
+        console.error("[quote-api] request failed", JSON.stringify({
+          name: String(error?.name || "Error").slice(0, 80),
+          message: safeDiagnosticMessage(error)
+        }));
+      }
       // Return client/input errors with 4xx statuses instead of misreporting them as server failures.
-      // Keep database, configuration, and upstream integration failures as generic 500 responses.
       let status = 500;
       if (message === "Content-Type must be application/json.") status = 415;
       else if (message === "Submission is too large.") status = 413;
@@ -374,7 +389,12 @@ export default {
         /^(Please |Consent|A valid submission key is required|Invalid submission)/.test(message)
       ) status = 400;
 
-      return json({ error: status >= 500 ? "We could not save your application. Please try again." : message }, status, corsOrigin);
+      const publicMessage = status >= 500
+        ? (pathname === "/api/quotes"
+            ? "We could not save your quote request. Please try again."
+            : "We could not save your application. Please try again.")
+        : message;
+      return json({ error: publicMessage }, status, corsOrigin);
     }
   },
 
