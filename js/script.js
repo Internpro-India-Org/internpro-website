@@ -1,4 +1,15 @@
 document.addEventListener("DOMContentLoaded", () => {
+
+  // Discourage casual right-click copying on non-editable page content.
+  // Keep native context menus in form controls so paste and assistive workflows work.
+  document.addEventListener("contextmenu", event => {
+    const target = event.target;
+    if (target instanceof Element && target.closest(
+      'input, textarea, select, [contenteditable="true"], [role="textbox"]'
+    )) return;
+    event.preventDefault();
+  });
+
   const menuButton = document.querySelector(".menu-toggle");
   const nav = document.querySelector(".nav");
   if (menuButton && nav) {
