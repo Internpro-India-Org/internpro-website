@@ -1,6 +1,6 @@
 # INTERNPRO INDIA
 
-> INTERNPRO INDIA is an India-focused internship and skill-development platform offering practical learning programmes in Web Development and Digital Marketing.
+> INTERNPRO INDIA is an India-focused AI-powered business solutions and talent ecosystem. It brings together agentic AI and business automation, ERP/CRM integrations, business analytics, technology development, HR solutions, digital services and practical internship programmes.
 
 ## Organisation
 
@@ -13,11 +13,29 @@
 
 ## About the website
 
-INTERNPRO INDIA helps students build practical skills through guided learning, hands-on assignments and portfolio projects. The website provides programme information, details about the learning journey, organisation information and contact/application forms.
+INTERNPRO INDIA helps businesses improve operations through AI-powered automation, connected business systems, technology development, HR support and analytics. It also helps emerging talent build practical skills through guided internships, assignments and portfolio projects. The website connects business service enquiries with student programme information.
+
+## Ecosystem divisions
+
+### AI & Business Solutions
+
+Agentic AI workflows, business process automation, ERP and CRM integrations, business analytics, dashboards and automated reporting. Tool selection and delivery are scoped to the client's requirements, data permissions and budget.
+
+### Human Resources & Talent
+
+Recruitment coordination, onboarding, HR operations, employee workflows, HR technology and workforce reporting.
+
+### Technology & Digital Development
+
+Business websites, web applications, e-commerce, system integrations, cloud-ready architecture and digital transformation support.
+
+### Internships & Career Development
+
+Practical Web Development and Digital Marketing learning paths, guided projects and portfolio-building opportunities.
 
 ## Main pages
 
-- [Home](https://internpro-website.internproindia.workers.dev/): Overview of INTERNPRO INDIA and its learning programmes.
+- [Home](https://internpro-website.internproindia.workers.dev/): Overview of the AI-powered business solutions and talent ecosystem.
 - [Programmes](https://internpro-website.internproindia.workers.dev/programmes.html): Overview of available learning paths.
 - [Web Development](https://internpro-website.internproindia.workers.dev/web-development.html): Information about the Web Development programme.
 - [Digital Marketing](https://internpro-website.internproindia.workers.dev/digital-marketing.html): Information about the Digital Marketing programme.
