@@ -1,77 +1,108 @@
-# Application API deployment
+# InternPro India — Application API Worker
 
-The static site posts the Apply form and Contact form to this separate Cloudflare Worker. Supabase is the source of truth; Google Sheets is a secondary copy. A 15-minute Cron Trigger retries rows whose `google_sheet_synced_at` is still null. The Apps Script receiver deduplicates by application UUID, so retries do not create duplicate rows.
+This directory contains the separate Cloudflare Worker API used by the public website. It is deployed independently from the static website.
 
-> **Important deployment separation:** Do not change the existing `internpro-website` Worker or point it at this folder. It is the website's existing production service. Create a second Worker named `internpro-application-api` and connect that new service to this same GitHub repository. Its root directory must be `/worker`, so Wrangler uses `worker/wrangler.toml` and deploys `src/index.js` without replacing the website Worker.
+- **Worker name:** `internpro-application-api`
+- **Worker config:** `wrangler.toml` (this directory)
+- **Entry point:** `src/index.js`
+- **Website endpoint configuration:** `../js/config.js`
 
-## 1. Supabase
+> **Deployment separation:** Do not point the existing `internpro-website` service at this directory. The website and API are separate production services.
 
-1. Create a Supabase project.
-2. Open **SQL Editor** and run `supabase/migrations/202612110001_create_applications.sql` from the repository.
-3. Run `supabase/migrations/202612260001_add_application_source.sql` in the SQL Editor to add the referral-source column. This migration preserves older rows with an unknown source.
-4. Copy the project URL and the **service_role** key from Project Settings → API. Never put the service-role key in website JavaScript or commit it.
+## Responsibilities
 
-## Contact messages\n\nBefore enabling the Contact form endpoint, run `worker/migrations/001_create_contact_messages.sql` once in the Supabase SQL Editor. It creates `public.contact_messages` with row-level security enabled and no public policies. The Worker writes using the existing `SUPABASE_SERVICE_ROLE_KEY` secret. Contact messages are stored separately and are not copied to Google Sheets.\n\n## 2. Google Sheets receiver
+| Route | Purpose | Primary storage |
+| --- | --- | --- |
+| `POST /api/applications` | Internship applications | Supabase `applications` |
+| `POST /api/contact` | Contact messages | Supabase `contact_messages` |
+| `POST /api/quotes` | Free Quote enquiries | Supabase `quote_requests` |
 
-1. Create a Google spreadsheet for applications.
-2. Open Extensions → Apps Script and paste `google-apps-script/Code.gs` from the repository.
-3. In Apps Script → Project Settings → Script Properties, add:
-   - `SPREADSHEET_ID`: the ID from the spreadsheet URL
-   - `SHEET_NAME`: `Applications` (or your preferred tab name)
-   - `GOOGLE_SHEETS_WEBHOOK_SECRET`: a long random secret
-4. Deploy → New deployment → Web app. Execute as **Me** and allow access to **Anyone**. Copy the Web App URL ending in `/exec`.
-5. The secret is checked inside the script; do not put it in the page.
+Application records are synchronised to Google Sheets as a secondary copy. Contact messages are not currently synchronised to Google Sheets. Quote notification delivery uses the existing Apps Script integration. Supabase remains the primary data store.
 
-## 3. Create the separate Cloudflare Worker
+The configured 15-minute Cron Trigger handles the existing retry tasks. Do not change its schedule or retry behavior without testing the production workflow.
 
-1. In Cloudflare, open **Workers & Pages** → **Create** → **Worker** and create a new service named `internpro-application-api`. Do not reuse or rename `internpro-website`.
-2. Open the new Worker’s **Settings → Builds** and connect the GitHub repository `Internpro-India-Org/internpro-website`.
-3. Set the production branch to `main`.
-4. Set **Root directory** to `/worker`.
-5. Set **Build command** to `None` (leave empty).
-6. Set **Deploy command** to `npx wrangler deploy --config wrangler.toml`.
-7. Save and trigger the first deployment. Confirm the service being deployed is `internpro-application-api`, not `internpro-website`.
+## 1. Supabase setup
 
-The Wrangler config is in this directory: `worker/wrangler.toml`. It sets the Worker name, entry point, and 15-minute Cron Trigger. Do not move this config to the repository root.
+Apply the SQL migrations to the intended Supabase project, in their documented order.
 
-### Configure Worker secrets
+### Applications
 
-In the new `internpro-application-api` Worker, open **Settings → Variables and Secrets** and add these as **Secrets** (not plain text variables):
+Run the files in `../supabase/migrations/` in timestamp order. These create the applications table and add application fields, idempotency and duplicate-programme protection.
 
+The duplicate protection is intentional: the same applicant (matching email and phone) cannot apply to the same programme twice, but may apply to a different programme. Existing records are not automatically deleted.
+
+### Contact messages and quotes
+
+Run the following files from this directory in the Supabase SQL Editor:
+
+1. `migrations/001_create_contact_messages.sql`
+2. `migrations/002_create_quote_requests.sql`
+
+Apply each migration once. Do not edit an already-applied production migration; create a new migration for a future schema change.
+
+## 2. Google Sheets application receiver
+
+The Apps Script source is in `../google-apps-script/Code.gs`.
+
+1. Create or select the authorised application spreadsheet.
+2. Open Extensions → Apps Script and use the repository's Apps Script source.
+3. Configure the required spreadsheet ID, sheet name and shared secret as Script Properties.
+4. Deploy the web app using the authorised account and copy its deployed `/exec` URL.
+5. Configure the corresponding webhook URL and secret in the API Worker. Keep the secret in Worker Secrets, not in source control.
+6. Redeploy the Apps Script web app after changing its code or required permissions.
+
+The receiver deduplicates application sync using the application UUID. Supabase remains the source of truth if the spreadsheet is temporarily unavailable.
+
+## 3. Cloudflare deployment
+
+In Cloudflare, configure the separate API Worker:
+
+1. Create or open the Worker named `internpro-application-api`.
+2. Connect the repository `Internpro-India-Org/internpro-website`.
+3. Set the API service root directory to `/worker`.
+4. Use no build command for this plain JavaScript Worker.
+5. Deploy with Wrangler using this directory's configuration: `npx wrangler deploy --config wrangler.toml`.
+6. Confirm the deployed service name is `internpro-application-api`.
+
+Keep the API service's deployment settings separate from the website service. Do not alter the website service's root, build command or deploy command to deploy this Worker.
+
+## 4. Worker variables and secrets
+
+Configure the following in the API Worker settings:
+
+**Secrets**
 - `SUPABASE_URL`
 - `SUPABASE_SERVICE_ROLE_KEY`
-- `GOOGLE_SHEETS_WEBHOOK_URL`
 - `GOOGLE_SHEETS_WEBHOOK_SECRET`
 
-Set `ALLOWED_ORIGIN` in `worker/wrangler.toml` to the exact public website origin (scheme + hostname, no path), for example `https://www.example.com`. Do not guess this value; use the actual URL serving `apply.html`. Commit that configuration change and allow the new Worker to redeploy.
+**Configuration**
+- `ALLOWED_ORIGIN`: exact public website origin, including scheme and hostname, without a path.
+- `GOOGLE_SHEETS_WEBHOOK_URL`: deployed Apps Script endpoint.
 
-The Worker URL will be `https://internpro-application-api.<your-workers-subdomain>.workers.dev`. Copy the exact URL shown by Cloudflare and update `js/config.js` so `window.INTERNPRO_APPLICATION_API_URL` ends with `/api/applications` and `window.INTERNPRO_CONTACT_API_URL` ends with `/api/contact`. Commit that change to `main` so the website hosting deployment publishes it.
+Use Cloudflare's secret storage for credentials. Do not commit secret values or copy them into browser-side files. Keep the public endpoint URLs in `../js/config.js`.
 
-If the website must call the API on its own custom domain (same-origin path), configure a suitable Worker route separately. For the simpler initial setup, use the Worker `workers.dev` URL and set CORS to the exact website origin.
+## 5. Verification
 
-## 4. Verify
+After deployment, test each route with a controlled test submission:
 
-1. Submit a test application using a real email address you control.
-2. Confirm one row appears in Supabase → Table Editor → `applications`.
-3. Confirm the matching row appears in the Google Sheet.
-4. If Sheets is temporarily unavailable, the application remains safely stored in Supabase and is retried automatically.
-5. Check the new API Worker logs and confirm a successful request. Do not treat a green deployment status alone as proof that form submissions work.
+- Application: confirm one row in Supabase `applications` and its secondary Google Sheets copy.
+- Contact: confirm the message in Supabase `contact_messages`.
+- Quote: confirm the enquiry in Supabase `quote_requests` and verify notification status.
 
-## Security notes
+Check the API Worker logs for request errors. A successful deployment alone does not prove that form submission and downstream integrations work.
 
-- The public site contains only the API URL, never Supabase credentials or the Sheets secret.
-- RLS is enabled and no visitor read/write policies are created. The Worker alone uses the service-role key.
-- Add a Cloudflare WAF rate-limiting rule for `POST /api/applications, POST /api/contact and POST /api/quotes` before public launch. The form includes a honeypot field, but it is not a replacement for rate limiting or CAPTCHA.
-- Restrict access to the Supabase project and Google spreadsheet to authorized staff. These records contain personal information.
+## Security and cost safeguards
 
+- Keep Supabase service-role credentials and webhook secrets out of Git.
+- Restrict Supabase and spreadsheet access to authorised staff.
+- Keep rate limiting and input validation enabled for public form routes.
+- Do not remove idempotency or duplicate-application protection.
+- Check current Cloudflare, Supabase and Apps Script quotas before increasing usage.
+- Do not upgrade to a paid plan or enable paid services without the project owner's approval.
 
-## Free Quote CRM and email alerts
+## Troubleshooting
 
-1. Run `worker/migrations/002_create_quote_requests.sql` in Supabase SQL Editor before deploying. It creates a private `public.quote_requests` table with lead status, idempotency protection and notification tracking. No public read/write policies are added.
-2. The existing Free Quote form submits to `/api/quotes` and stores enquiries in Supabase.
-3. The Worker calls the existing Google Apps Script webhook. Apps Script sends an email through `MailApp` to `internproindia@gmail.com` by default. Optionally set Script Property `QUOTE_NOTIFICATION_EMAIL` to another recipient.
-4. Apps Script creates a `Quote Notifications` log tab and deduplicates alerts by quote ID. The Worker retries unsent alerts on its existing 15-minute Cron Trigger.
-5. Redeploy the Apps Script Web App after updating `Code.gs`; authorize email-sending permission when Google prompts.
-6. Deploy the API Worker and website. `js/config.js` includes the dedicated `/api/quotes` endpoint.
-
-Quote requests remain saved in Supabase if email delivery is temporarily unavailable. The scheduled Worker retries pending notifications. Google Apps Script MailApp is subject to the Google account's current daily recipient quota; no paid email subscription is added.
+- **CORS / failed fetch:** verify the browser endpoint in `../js/config.js` and the API's exact `ALLOWED_ORIGIN`.
+- **Missing table:** confirm the relevant SQL migration ran in the same Supabase project used by the Worker.
+- **Application missing from Sheets:** first confirm the Supabase application record exists, then inspect Worker logs, Apps Script deployment and sync status.
+- **Quote email not received:** inspect Apps Script authorization, notification logs and the Google account's current MailApp quota.

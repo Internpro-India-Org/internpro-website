@@ -1,152 +1,117 @@
-# INTERNPRO INDIA — Website
+# InternPro India — Website
 
-INTERNPRO INDIA is a responsive, multi-page website for an AI-powered business solutions and talent ecosystem. It presents business automation, technology development, HR services, digital solutions and practical internship programmes. The public website is hosted separately from its server-side form API.
+Official public website for InternPro India. The site presents internship programmes and business services, including AI automation, web development, digital marketing and HR solutions.
 
-## Website pages
+- **Live website:** https://internpro-website.internproindia.workers.dev/
+- **Repository:** https://github.com/Internpro-India-Org/internpro-website
+- **Production API:** `internpro-application-api` (separate Cloudflare Worker)
 
-- `index.html` — hybrid ecosystem homepage and primary business/student entry point
-- `services.html` — business services overview and enquiry flow
-- `ai-automation.html` — agentic AI, automation, ERP integrations and business analytics
-- `hr-solutions.html` — HR and workforce solutions
-- `web-development-services.html` — business technology and website development
-- `digital-marketing-services.html` — digital marketing and SEO services
-- `programmes.html` — internship and career development programme overview
-- `web-development.html` — Web Development programme
-- `digital-marketing.html` — Digital Marketing programme
-- `about.html` — organisation and founder information
-- `how-it-works.html` — learner journey
-- `apply.html` — programme application form
-- `contact.html` — contact information and contact form
+## Start here
 
-## Project structure
-
-| Path | Purpose |
-| --- | --- |
-| `css/style.css` | Shared website styling |
-| `js/script.js` | Front-end interactions, navigation and form handling |
-| `js/config.js` | Public application and contact API endpoint configuration |
-| `worker/` | Separate Cloudflare Worker API for application and contact submissions |
-| `supabase/migrations/` | SQL migrations for application records |
-| `worker/migrations/` | SQL migration for contact messages |
-| `google-apps-script/Code.gs` | Google Apps Script endpoint for application-sheet synchronisation |
-| `robots.txt` | Search-engine crawling instructions |
-| `sitemap.xml` | Public website sitemap |
-| `favicon.svg` | Website favicon |
-
-## Form architecture
-
-The website sends form submissions to the separate Cloudflare Worker configured in `js/config.js`.
-
-### Apply form
-
-1. A visitor submits `apply.html`.
-2. The browser sends the application to `/api/applications`.
-3. The Worker validates the submission and stores it in the Supabase `applications` table.
-4. The Worker sends a secondary copy to Google Sheets.
-5. A scheduled Worker task retries Google Sheets synchronisation for application records that have not synced.
-
-Supabase is the primary application database. Google Sheets is a secondary copy and should not be treated as the source of truth.
-
-### Contact form
-
-1. A visitor submits `contact.html`.
-2. The browser sends the message to `/api/contact`.
-3. The Worker validates the name, email and message, checks the allowed website origin and honeypot field, and inserts the message into Supabase's `contact_messages` table.
-4. Contact messages are separate from applications and are not copied to Google Sheets.
-
-The contact email validation rule has been corrected to accept standard valid email addresses. Verify successful submissions by checking for the new record in Supabase.
-
-Before using the contact endpoint, apply `worker/migrations/001_create_contact_messages.sql` in the Supabase SQL Editor. This migration creates the `contact_messages` table and restricts direct access to the server-side service role.
-
-### Production API endpoints
-
-- Applications: `https://internpro-application-api.internproindia.workers.dev/api/applications`
-- Contact messages: `https://internpro-application-api.internproindia.workers.dev/api/contact`
-
-The API's `ALLOWED_ORIGIN` must exactly match the public website origin:
-`https://internpro-website.internproindia.workers.dev`
-
-## Run locally
-
-This is a static HTML, CSS and JavaScript project; no front-end package installation is required.
-
-1. Clone or download the repository.
-2. Open the project directory.
-3. Start a local static web server. For example, with Python:
+This is a static HTML/CSS/JavaScript website. No front-end package installation is required.
 
 ```bash
+git clone https://github.com/Internpro-India-Org/internpro-website.git
+cd internpro-website
 python3 -m http.server 8000
 ```
 
-4. Open `http://localhost:8000`.
+Open http://localhost:8000.
 
-The forms use the configured production API by default. Local form testing requires the API to explicitly allow the local origin. Do not weaken production CORS settings just to test locally.
+The forms use the configured production API by default. Do not weaken production CORS settings to enable local testing.
 
-## Deployment
+## Website pages
 
-The website and API are separate Cloudflare services:
+| Page | Purpose |
+| --- | --- |
+| `index.html` | Homepage |
+| `about.html` | Organisation and founder |
+| `services.html` | Business services overview |
+| `ai-automation.html` | AI and business automation |
+| `web-development-services.html` | Website and web development services |
+| `digital-marketing-services.html` | Digital marketing services |
+| `hr-solutions.html` | HR solutions |
+| `programmes.html` | Internship programmes |
+| `web-development.html` | Web Development programme |
+| `digital-marketing.html` | Digital Marketing programme |
+| `how-it-works.html` | Programme journey |
+| `apply.html` | Internship application |
+| `contact.html` | Contact form |
+| `terms.html` | Terms and conditions |
 
-- **Website:** deploy the static website using the existing Cloudflare website configuration.
-- **API:** deploy the separate Cloudflare Worker named `internpro-application-api`, using `worker/wrangler.toml` as its Wrangler configuration.
+## Repository map
 
-The API endpoint values in `js/config.js` must match the deployed API URL. The API's `ALLOWED_ORIGIN` must match the exact public website origin.
+```text
+.
+├── index.html, about.html, ...       # Public pages (kept at root for URL stability)
+├── css/                              # Shared stylesheets
+├── js/                               # Browser-side configuration and scripts
+├── worker/                           # Separate Cloudflare API Worker
+│   ├── src/                           # API implementation
+│   ├── migrations/                    # Worker-related Supabase SQL
+│   └── wrangler.toml                  # Worker deployment configuration
+├── supabase/migrations/              # Application database migrations
+├── google-apps-script/               # Google Sheets integration
+├── docs/                             # Project and deployment documentation
+├── .github/                          # Contribution templates and workflows
+├── robots.txt, sitemap.xml           # Search engine discovery
+├── _headers                          # Static asset cache headers
+└── favicon.svg                       # Site icon
+```
 
-For detailed API setup, database migrations, Google Sheets integration, deployment and troubleshooting instructions, see [`worker/README.md`](worker/README.md).
+See [Repository structure and file ownership](docs/REPOSITORY-STRUCTURE.md) for the fuller guide and [deployment boundaries](docs/DEPLOYMENT-BOUNDARIES.md) before changing hosting configuration.
 
-## Server-side configuration and secrets
+## Forms and data flow
 
-Configure the following as secrets or environment values in the API Worker, as appropriate for the existing Worker configuration:
+The browser-side endpoints are configured in `js/config.js`. The API is deployed separately from the static website.
 
-- `SUPABASE_URL`
-- `SUPABASE_SERVICE_ROLE_KEY`
-- `GOOGLE_SHEETS_WEBHOOK_URL`
-- `GOOGLE_SHEETS_WEBHOOK_SECRET`
-- `ALLOWED_ORIGIN`
+- **Applications:** `apply.html` → `POST /api/applications` → Supabase `applications` table → secondary Google Sheets sync.
+- **Contact messages:** `contact.html` → `POST /api/contact` → Supabase `contact_messages` table.
+- **Free Quote requests:** website quote form → `POST /api/quotes` → Supabase `quote_requests` table, with notification handling through the existing Apps Script integration.
 
-Never commit secret values, service-role keys, private credentials or personal applicant data. The browser-side `js/config.js` should contain only public endpoint URLs, never database credentials.
+Supabase is the primary data store. Google Sheets is a secondary copy for applications, not the source of truth. Contact messages are not currently copied to Google Sheets.
 
-## Data and privacy notes
+### Database migrations
 
-- Application records are stored in Supabase's `applications` table.
-- Contact messages are stored in Supabase's `contact_messages` table.
-- Application records are synchronised to Google Sheets as a secondary copy.
-- Contact messages are not currently synchronised to Google Sheets.
-- This repository does not include an admin dashboard.
+Apply each migration once, in order, to the intended Supabase project:
 
-After testing either form, verify the corresponding record in Supabase. For applications, also verify the secondary Google Sheets copy and sync status.
+- Application table and application changes: `supabase/migrations/`
+- Contact and quote tables: `worker/migrations/`
 
-## Pre-launch checklist
+Do not delete or rewrite already-applied migrations. Add a new timestamped migration for future schema changes.
 
-- [ ] Confirm the website and API are deployed as separate Cloudflare services.
-- [ ] Confirm both API URLs in `js/config.js`.
-- [ ] Confirm `ALLOWED_ORIGIN` matches the exact production website origin.
-- [ ] Confirm the required Supabase and Google Sheets configuration is present in the API Worker.
-- [ ] Confirm the application and contact SQL migrations have been applied in the intended Supabase project.
-- [ ] Submit a test application and verify it in Supabase and Google Sheets.
-- [ ] Submit a test contact message and verify it in `contact_messages`.
-- [ ] Review Cloudflare, Supabase and Google Apps Script usage against their current plan limits.
-- [ ] Check public contact details, programme descriptions, eligibility, fees, duration and certificate claims before publishing.
+## Deployment overview
 
-Protect applicant and contact information. Restrict database and spreadsheet access to authorised people. Do not claim government or university accreditation unless it has been formally authorised.
+- **Website:** keep using the existing Cloudflare website service and its current repository root.
+- **API:** deploy the separate Worker `internpro-application-api` from the `worker/` directory using `worker/wrangler.toml`.
+- **API secrets:** configure credentials in Cloudflare Worker Secrets, never in browser JavaScript or committed files.
 
-## SEO and search indexing
+Detailed steps and safeguards are in [worker/README.md](worker/README.md) and [docs/DEPLOYMENT-BOUNDARIES.md](docs/DEPLOYMENT-BOUNDARIES.md).
 
-- Public content pages use page-specific titles, meta descriptions, canonical URLs and social metadata.
-- The home page includes organisation structured data; the About page provides organisation and founder information.
-- `robots.txt` allows crawling and points crawlers to `sitemap.xml`.
-- The application form is intended to be `noindex,follow` and is excluded from the XML sitemap because it is a transactional form rather than a search landing page.
-- A branded SVG favicon is provided at `favicon.svg`.
-- Pages include skip navigation and keyboard-focus support.
+## Security and cost guardrails
 
-### Ongoing SEO work
+- Never commit Supabase service-role keys, webhook secrets, API tokens, private applicant data or local `.dev.vars` files.
+- Keep the public API URLs in `js/config.js`; keep credentials server-side.
+- Restrict Supabase and spreadsheet access to authorised staff.
+- Continue using the existing free-tier setup unless the project owner explicitly approves a change. Check current quotas before increasing usage or enabling paid services.
+- Do not remove duplicate-application protection or idempotency safeguards without a reviewed replacement.
 
-1. Verify the preferred website property in Google Search Console, submit `/sitemap.xml`, and inspect the home page and important programme pages.
-2. If moving to a custom domain, update canonical URLs, Open Graph URLs, structured-data URLs, the sitemap and `robots.txt` together. Configure redirects from the previous hostname where possible.
-3. Publish original, useful programme information, including syllabus, intended learners, delivery format, duration, fees, eligibility and completion criteria. Only publish details the organisation can substantiate.
-4. Keep programme, contact and founder information accurate and current.
-5. Earn relevant links through legitimate partnerships and useful resources; avoid purchased links and keyword stuffing.
-6. Monitor Search Console indexing, search queries, clicks and Core Web Vitals. Metadata and structured data do not guarantee indexing or rankings.
+## SEO files
 
-## Free-tier and cost policy
+- `robots.txt` — crawler instructions and sitemap reference.
+- `sitemap.xml` — public landing pages.
+- `llms.txt` — concise site information for AI-assisted discovery.
+- `BingSiteAuth.xml` — Bing Webmaster verification file.
 
-The project is intended to use the existing free-tier services. Check current Cloudflare, Supabase and Google Apps Script quotas and usage before increasing traffic or changing plans. Do not upgrade a service or enable paid features without approval from the project owner.
+Keep canonical URLs, sitemap URLs, structured data and verification files aligned with the actual production hostname. SEO metadata does not guarantee indexing or rankings.
+
+## Before opening a pull request
+
+- [ ] Preserve existing public page URLs and asset paths unless URL migration is explicitly planned.
+- [ ] Check all affected navigation links, form endpoints and responsive layouts.
+- [ ] Do not change Worker names, root directories, build commands or deploy commands as part of a documentation-only cleanup.
+- [ ] Do not commit secrets or personal data.
+- [ ] Document any database migration and its execution order.
+- [ ] Explain how the change was tested.
+
+All production changes should be reviewed and merged through a pull request.
