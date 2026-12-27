@@ -104,14 +104,36 @@ textarea {
 .drop-menu {
   display: none;
   position: absolute;
-  top: 28px;
+  top: 100%;
   left: -16px;
-  min-width: 190px;
+  min-width: 210px;
   padding: 10px;
   background: #101f46;
   border: 1px solid #263b70;
   border-radius: 14px;
   box-shadow: var(--shadow);
+  z-index: 100;
+}
+/* Keep the pointer path continuous between the trigger and its submenu. */
+.nav-drop::after {
+  content: "";
+  position: absolute;
+  left: -16px;
+  right: -16px;
+  top: 100%;
+  height: 14px;
+}
+.nav-drop:hover::after,
+.nav-drop:focus-within::after {
+  display: block;
+}
+.drop-menu::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -14px;
+  height: 14px;
 }
 .drop-menu a {
   display: block;
