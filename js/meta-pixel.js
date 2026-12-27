@@ -1,7 +1,7 @@
 /* InternPro India — consent-gated Meta Pixel. Add the Pixel ID after creating it in Meta Events Manager. */
 (() => {
   "use strict";
-  const PIXEL_ID = ""; // Add the numeric Meta Pixel ID after creation.
+  const PIXEL_ID = "971491875917967";
   const CONSENT_KEY = "internpro-cookie-consent-v1";
   const validPixelId = /^\d{5,25}$/.test(PIXEL_ID);
   function readConsent() { try { const v = localStorage.getItem(CONSENT_KEY); return v === "accepted" || v === "rejected" ? v : null; } catch (_) { return null; } }
