@@ -63,3 +63,15 @@ If the website must call the API on its own custom domain (same-origin path), co
 - RLS is enabled and no visitor read/write policies are created. The Worker alone uses the service-role key.
 - Add a Cloudflare WAF rate-limiting rule for `POST /api/applications and POST /api/contact` before public launch. The form includes a honeypot field, but it is not a replacement for rate limiting or CAPTCHA.
 - Restrict access to the Supabase project and Google spreadsheet to authorized staff. These records contain personal information.
+
+
+## Free Quote CRM and email alerts
+
+1. Run `worker/migrations/002_create_quote_requests.sql` in Supabase SQL Editor before deploying. It creates a private `public.quote_requests` table with lead status, idempotency protection and notification tracking. No public read/write policies are added.
+2. The existing Free Quote form submits to `/api/quotes` and stores enquiries in Supabase.
+3. The Worker calls the existing Google Apps Script webhook. Apps Script sends an email through `MailApp` to `internproindia@gmail.com` by default. Optionally set Script Property `QUOTE_NOTIFICATION_EMAIL` to another recipient.
+4. Apps Script creates a `Quote Notifications` log tab and deduplicates alerts by quote ID. The Worker retries unsent alerts on its existing 15-minute Cron Trigger.
+5. Redeploy the Apps Script Web App after updating `Code.gs`; authorize email-sending permission when Google prompts.
+6. Deploy the API Worker and website. `js/config.js` includes the dedicated `/api/quotes` endpoint.
+
+Quote requests remain saved in Supabase if email delivery is temporarily unavailable. The scheduled Worker retries pending notifications. Google Apps Script MailApp is subject to the Google account's current daily recipient quota; no paid email subscription is added.
