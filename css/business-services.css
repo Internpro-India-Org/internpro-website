@@ -178,3 +178,36 @@
 @media(max-width:1120px){.home-business-grid{grid-template-columns:repeat(2,minmax(0,1fr));max-width:850px}.home-business-card{min-height:290px}.home-business-card p{min-height:68px}}
 @media(max-width:620px){.home-business-services{padding:68px 18px}.home-business-services .section-heading{margin-bottom:30px}.home-business-services .section-heading h2{font-size:clamp(31px,9vw,42px);letter-spacing:-1.2px}.home-business-services .section-heading p{font-size:14px}.home-business-grid{grid-template-columns:1fr;gap:14px}.home-business-card{min-height:0;padding:23px 21px;border-radius:21px}.home-business-card-top{gap:14px;margin-bottom:17px}.home-business-icon{width:57px;height:57px;flex-basis:57px}.home-business-card h3{font-size:20px}.home-business-card p{min-height:0;margin-bottom:19px}.home-business-footnote{justify-content:flex-start;text-align:left;padding:0 3px;font-size:11px}}
 @media(prefers-reduced-motion:reduce){.home-business-card,.home-business-card:after,.home-business-card .home-business-link{transition:none}}
+
+
+/* Responsive finishing rules for all specialist business-service pages. */
+.service-detail-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.service-detail-grid,.service-process-grid,.service-deliverables,.business-use-case-grid,.agentic-tool-grid,.agentic-steps,.agentic-analytics-panel,.business-hub-feature-grid,.business-hub-steps{width:100%;min-width:0}
+.service-detail-hero,.business-hub-hero{min-height:clamp(500px,72svh,760px)}
+.service-detail-cta,.business-hub-cta-inner{width:100%;min-width:0}
+.service-deliverable-panel,.detail-service-card,.business-hub-feature,.agentic-tool-card,.agentic-steps article{min-width:0}
+.services-chatbot-panel{max-width:calc(100vw - 28px);max-height:calc(100svh - 110px)}
+@media(max-width:1100px){
+ .service-detail-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .service-process-grid,.agentic-steps,.business-hub-steps{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .agentic-tool-grid,.business-hub-feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .agentic-analytics-panel{grid-template-columns:minmax(0,1fr)}
+ .business-hub-hero{min-height:0}
+}
+@media(max-width:760px){
+ .service-detail-grid,.service-process-grid,.service-deliverables,.business-use-case-grid,.agentic-tool-grid,.agentic-steps,.business-hub-feature-grid,.business-hub-steps{grid-template-columns:minmax(0,1fr)}
+ .service-detail-hero{min-height:0}
+ .service-detail-hero,.business-hub-hero{padding:48px 22px}
+ .service-detail-hero h1,.business-hub-hero h1{font-size:clamp(35px,8vw,52px);letter-spacing:-1.5px}
+ .service-detail-cta,.business-hub-cta-inner{padding:26px 22px;align-items:stretch;flex-direction:column}
+ .service-detail-cta .btn,.business-hub-cta-inner .btn{width:100%;justify-content:center}
+ .agentic-analytics-panel{padding:24px 20px;gap:20px}
+ .agentic-analytics-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .detail-service-card,.service-deliverable-panel,.business-hub-feature,.agentic-tool-card{padding:22px}
+ .services-chatbot-launcher{max-width:calc(100vw - 28px)}
+}
+@media(max-width:480px){
+ .agentic-analytics-list{grid-template-columns:minmax(0,1fr)}
+ .services-chatbot-launcher{right:12px;bottom:12px}
+ .services-chatbot-panel{right:12px;bottom:72px;width:calc(100vw - 24px);height:min(540px,calc(100svh - 92px))}
+}
