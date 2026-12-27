@@ -61,7 +61,7 @@ If the website must call the API on its own custom domain (same-origin path), co
 
 - The public site contains only the API URL, never Supabase credentials or the Sheets secret.
 - RLS is enabled and no visitor read/write policies are created. The Worker alone uses the service-role key.
-- Add a Cloudflare WAF rate-limiting rule for `POST /api/applications and POST /api/contact` before public launch. The form includes a honeypot field, but it is not a replacement for rate limiting or CAPTCHA.
+- Add a Cloudflare WAF rate-limiting rule for `POST /api/applications, POST /api/contact and POST /api/quotes` before public launch. The form includes a honeypot field, but it is not a replacement for rate limiting or CAPTCHA.
 - Restrict access to the Supabase project and Google spreadsheet to authorized staff. These records contain personal information.
 
 
