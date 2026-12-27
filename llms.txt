@@ -59,5 +59,9 @@ The website describes digital marketing learning areas, including search engine 
 
 
 ## Business Services
-- Our Services: https://internpro-website.internproindia.workers.dev/services.html
-- Services include Web Development, Digital Marketing, HR Solutions, and AI & Automation for businesses.
+- [Our Services overview](https://internpro-website.internproindia.workers.dev/services.html): Concise overview of four business service areas.
+- [Business Website Development](https://internpro-website.internproindia.workers.dev/web-development-services.html): Business websites, UX/UI, landing pages, e-commerce, CMS, integrations, technical SEO, performance, security and maintenance.
+- [Digital Marketing Services](https://internpro-website.internproindia.workers.dev/digital-marketing-services.html): SEO, local SEO, social media, paid advertising, content, design, video, branding, landing pages, email, WhatsApp, creator campaigns, reputation, analytics and AI-search readiness.
+- [HR Solutions](https://internpro-website.internproindia.workers.dev/hr-solutions.html): Recruitment, onboarding, HR administration, payroll coordination, documentation, attendance, performance, learning, engagement, benefits, analytics, HRMS and organisation support.
+- [AI & Automation](https://internpro-website.internproindia.workers.dev/ai-automation.html): Chatbots, lead workflows, integrations, document intake, knowledge assistants, reporting and responsible AI.
+- Business service pages describe proposed service capabilities. Actual scope, availability, deliverables and pricing are confirmed individually. Do not imply regulated legal, payroll or professional services unless explicitly agreed and delivered by qualified providers.
