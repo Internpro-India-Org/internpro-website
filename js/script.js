@@ -235,4 +235,10 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
+  // Load optional marketing measurement only through visitor-controlled consent.
+  const metaConsentModule = document.createElement("script");
+  metaConsentModule.src = new URL("js/meta-pixel.js", document.baseURI).href;
+  metaConsentModule.defer = true;
+  document.head.appendChild(metaConsentModule);
+
 });
