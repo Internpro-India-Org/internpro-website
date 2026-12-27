@@ -183,7 +183,7 @@ function validateContact(body) {
 function validateQuote(body) {
   const quote = { full_name: clean(body.name, 120), business_name: clean(body.business, 160), email: clean(body.email, 254).toLowerCase(), phone: clean(body.phone, 30), service: clean(body.service, 60), project_details: clean(body.message, 2500) };
   if (quote.full_name.length < 2) throw new Error('Please enter your name.');
-  if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(quote.email)) throw new Error('Please enter a valid email address.');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(quote.email)) throw new Error('Please enter a valid email address.');
   if (!['Web Development','Digital Marketing','HR Solutions','AI & Automation','Multiple Services','Not sure yet'].includes(quote.service)) throw new Error('Please select a valid service.');
   if (quote.project_details.length < 10) throw new Error('Please describe your requirement in at least 10 characters.');
   return quote;
