@@ -1,11 +1,16 @@
 # INTERNPRO INDIA — Website
 
-INTERNPRO INDIA is a responsive, multi-page website for its internship and skill-development programmes. The public website is hosted separately from its server-side form API.
+INTERNPRO INDIA is a responsive, multi-page website for an AI-powered business solutions and talent ecosystem. It presents business automation, technology development, HR services, digital solutions and practical internship programmes. The public website is hosted separately from its server-side form API.
 
 ## Website pages
 
-- `index.html` — home page
-- `programmes.html` — programme overview
+- `index.html` — hybrid ecosystem homepage and primary business/student entry point
+- `services.html` — business services overview and enquiry flow
+- `ai-automation.html` — agentic AI, automation, ERP integrations and business analytics
+- `hr-solutions.html` — HR and workforce solutions
+- `web-development-services.html` — business technology and website development
+- `digital-marketing-services.html` — digital marketing and SEO services
+- `programmes.html` — internship and career development programme overview
 - `web-development.html` — Web Development programme
 - `digital-marketing.html` — Digital Marketing programme
 - `about.html` — organisation and founder information
