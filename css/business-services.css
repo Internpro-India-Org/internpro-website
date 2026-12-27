@@ -143,3 +143,38 @@
 .business-hub-cta-inner .btn{flex:0 0 auto}
 @media(max-width:900px){.business-hub-feature-grid{grid-template-columns:1fr 1fr}.business-hub-steps{grid-template-columns:1fr 1fr}.business-hub-cta-inner{align-items:flex-start;flex-direction:column}}
 @media(max-width:620px){.business-hub-hero{padding-top:55px}.business-hub-art{height:350px;min-height:350px}.business-hub-core{width:210px;height:210px}.business-hub-feature-grid,.business-hub-steps{grid-template-columns:1fr}.business-hub-feature{min-height:0}.business-hub-cta-inner{padding:28px 22px}.business-hub-cta-inner .btn{width:100%}}
+
+
+/* Homepage ecosystem cards — four connected divisions, responsive and accessible. */
+.home-business-services{position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 5% 0%,rgba(112,170,255,.18),transparent 32%),radial-gradient(ellipse at 96% 100%,rgba(168,118,255,.15),transparent 30%),linear-gradient(135deg,#f7f9ff 0%,#f0f3ff 52%,#f8f7ff 100%)}
+.home-business-services:before,.home-business-services:after{content:"";position:absolute;z-index:-1;pointer-events:none;width:330px;height:180px;border:30px solid rgba(94,164,255,.12);border-radius:50%;transform:rotate(-28deg)}
+.home-business-services:before{top:-105px;left:-180px}
+.home-business-services:after{right:-205px;bottom:-105px;border-color:rgba(151,111,255,.12)}
+.home-ecosystem-kicker{display:inline-flex;align-items:center;gap:9px;padding:9px 16px;border:1px solid #c7d4f1;border-radius:999px;background:rgba(255,255,255,.82);color:#183d79;letter-spacing:.8px;box-shadow:0 5px 16px rgba(28,55,110,.07)}
+.home-business-services .section-heading{max-width:920px;margin-bottom:42px}
+.home-business-services .section-heading h2{font-size:clamp(35px,4.3vw,56px);letter-spacing:-1.8px;color:#102044;margin:19px 0 16px}
+.home-business-services .section-heading .gradient-text{background:linear-gradient(90deg,#0878d7 0%,#3155db 52%,#7629d4 100%);-webkit-background-clip:text;background-clip:text}
+.home-business-services .section-heading p{max-width:850px;margin:0 auto;color:#40506b;font-size:16px;line-height:1.75}
+.home-business-grid{max-width:1390px;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.home-business-card{--division:#0868d9;--division-soft:#e8f3ff;--division-border:#a9d2f5;position:relative;isolation:isolate;overflow:hidden;min-width:0;min-height:320px;padding:27px 25px 25px;border:1.5px solid var(--division-border);border-radius:25px;background:linear-gradient(145deg,rgba(255,255,255,.98),var(--division-soft));box-shadow:0 13px 32px rgba(20,43,88,.07);display:flex;flex-direction:column;align-items:flex-start;transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease}
+.home-business-card:after{content:"";position:absolute;z-index:-1;right:-36px;bottom:-75px;width:190px;height:125px;border-radius:70% 0 0 0;background:linear-gradient(135deg,transparent,var(--division-border));opacity:.55;transform:rotate(-8deg);transition:transform .3s ease,opacity .3s ease}
+.home-business-card:hover{transform:translateY(-6px);border-color:var(--division);box-shadow:0 22px 42px rgba(20,43,88,.13)}
+.home-business-card:hover:after{transform:translate(-8px,-7px) rotate(-8deg);opacity:.8}
+.home-business-card--intelligence{--division:#0868d9;--division-soft:#eaf4ff;--division-border:#acd4f5}
+.home-business-card--people{--division:#079b57;--division-soft:#eafaf3;--division-border:#a8e5cc}
+.home-business-card--technology{--division:#6528d8;--division-soft:#f2edff;--division-border:#d0bdf8}
+.home-business-card--careers{--division:#e96b0a;--division-soft:#fff4e9;--division-border:#f4c9a5}
+.home-business-card-top{display:flex;align-items:center;gap:17px;width:100%;margin-bottom:20px}
+.home-business-icon{width:64px;height:64px;flex:0 0 64px;display:grid;place-items:center;border:1px solid var(--division-border);border-radius:17px;background:rgba(255,255,255,.58);color:var(--division);box-shadow:inset 0 0 0 4px rgba(255,255,255,.25)}
+.home-business-icon svg{width:39px;height:39px}
+.home-business-card .home-business-number{display:block;margin:0;color:var(--division);font-size:11px;font-weight:900;letter-spacing:.7px;line-height:1.4}
+.home-business-card h3{position:relative;margin:0 0 12px;color:#122346;font:700 clamp(18px,1.35vw,21px)/1.28 "Space Grotesk";letter-spacing:-.45px}
+.home-business-card p{position:relative;min-height:91px;margin:0 0 21px;color:#34445e;font-size:13px;line-height:1.75}
+.home-business-card .home-business-link{position:relative;display:inline-flex;align-items:center;gap:12px;margin-top:auto;padding:13px 17px;border-radius:14px;background:var(--division);color:#fff;font-size:13px;font-weight:800;box-shadow:0 7px 15px color-mix(in srgb,var(--division) 22%,transparent);transition:gap .2s ease,filter .2s ease}
+.home-business-card .home-business-link span{font-size:18px;line-height:1}
+.home-business-card:hover .home-business-link{gap:17px;filter:brightness(1.06)}
+.home-business-footnote{display:flex;align-items:center;justify-content:center;gap:12px;max-width:1180px;margin:28px auto 0;padding:0 18px;color:#3d4c66;font-size:12px;font-weight:600;text-align:center;line-height:1.7}
+.home-business-footnote>span{color:#5d6f91;font-size:18px}
+@media(max-width:1120px){.home-business-grid{grid-template-columns:repeat(2,minmax(0,1fr));max-width:850px}.home-business-card{min-height:290px}.home-business-card p{min-height:68px}}
+@media(max-width:620px){.home-business-services{padding:68px 18px}.home-business-services .section-heading{margin-bottom:30px}.home-business-services .section-heading h2{font-size:clamp(31px,9vw,42px);letter-spacing:-1.2px}.home-business-services .section-heading p{font-size:14px}.home-business-grid{grid-template-columns:1fr;gap:14px}.home-business-card{min-height:0;padding:23px 21px;border-radius:21px}.home-business-card-top{gap:14px;margin-bottom:17px}.home-business-icon{width:57px;height:57px;flex-basis:57px}.home-business-card h3{font-size:20px}.home-business-card p{min-height:0;margin-bottom:19px}.home-business-footnote{justify-content:flex-start;text-align:left;padding:0 3px;font-size:11px}}
+@media(prefers-reduced-motion:reduce){.home-business-card,.home-business-card:after,.home-business-card .home-business-link{transition:none}}
