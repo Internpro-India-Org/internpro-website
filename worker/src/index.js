@@ -328,6 +328,7 @@ export default {
     const origin = request.headers.get("Origin") || "";
     const allowedOrigin = env.ALLOWED_ORIGIN || "";
     const corsOrigin = origin && origin === allowedOrigin ? origin : allowedOrigin || "null";
+    const pathname = new URL(request.url).pathname;
 
     if (!allowedOrigin) return json({ error: "The application service is not configured yet." }, 503, "null");
 
@@ -340,11 +341,10 @@ export default {
         "vary": "Origin"
       }});
     }
-    const pathname = new URL(request.url).pathname;
     if (!["/api/applications", "/api/contact", "/api/quotes"].includes(pathname) || request.method !== "POST") {
       return json({ error: "Not found." }, 404, corsOrigin);
     }
-    if (!origin || origin !== allowedOrigin) return json({ error: "Origin not allowed." }, 403, corsOrigin);
+    if (!origin || origin !== allowedOrigin) { securityEvent("origin_rejected", pathname, "origin_mismatch", 403); return json({ error: "Origin not allowed." }, 403, corsOrigin); }
     let rateAllowed = false;
     try { rateAllowed = await enforceRateLimit(request, env, pathname); }
     catch (_) { securityEvent("rate_limiter_error", pathname, "binding_error", 503); }
@@ -427,6 +427,9 @@ export default {
       }, saveResult.duplicate ? 200 : 201, corsOrigin);
     } catch (error) {
       const message = error instanceof SyntaxError ? "Invalid submission." : error.message;
+      if (!(error instanceof SyntaxError) && !/^(Please |Consent|A valid submission key is required|Invalid submission)/.test(message)) {
+        securityEvent("api_request_failed", pathname, "request_processing_error", 500);
+      }
       // Log bounded, redacted diagnostics for quote failures without logging submitted personal data.
       if (pathname === "/api/quotes" && !(error instanceof SyntaxError) &&
           !/^(Please |Consent|A valid submission key is required|Invalid submission)/.test(message)) {
