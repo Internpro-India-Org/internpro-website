@@ -106,3 +106,39 @@ Check the API Worker logs for request errors. A successful deployment alone does
 - **Missing table:** confirm the relevant SQL migration ran in the same Supabase project used by the Worker.
 - **Application missing from Sheets:** first confirm the Supabase application record exists, then inspect Worker logs, Apps Script deployment and sync status.
 - **Quote email not received:** inspect Apps Script authorization, notification logs and the Google account's current MailApp quota.
+
+
+## 6. Free-tier API abuse protection
+
+The Worker configuration defines three Cloudflare Workers Rate Limiting bindings:
+- `APPLICATION_RATE_LIMITER`: 20 requests per 60 seconds per client IP and application route.
+- `CONTACT_RATE_LIMITER`: 20 requests per 60 seconds per client IP and contact route.
+- `QUOTE_RATE_LIMITER`: 20 requests per 60 seconds per client IP and quote route.
+
+The Worker uses Cloudflare's `CF-Connecting-IP` header for the key and does not trust client-supplied forwarding headers. Counters are approximate and local to each Cloudflare location; they are an abuse-reduction measure, not a strict global quota. Confirm the proposed numeric namespace IDs are unused in the Cloudflare account before deployment. Review thresholds against genuine student traffic before tightening them.
+
+A missing or failing rate-limit binding fails closed. Do not deploy until the three bindings are present in the Worker configuration.
+
+## 7. Optional Turnstile form challenge
+
+Turnstile is dormant by default. To enable it later:
+1. Create a Turnstile widget for the exact public website hostname.
+2. Set its public site key in `js/config.js` as `INTERNPRO_TURNSTILE_SITE_KEY`.
+3. Add the matching secret key to the API Worker as the secret `TURNSTILE_SECRET_KEY`.
+4. Deploy the website and API only after reviewing and approving their separate deployment changes.
+5. Test all three forms, including invalid, expired and reused tokens.
+
+The frontend renders a widget only when the public site key is non-empty. The API verifies tokens with Cloudflare Siteverify and checks that the returned hostname matches `ALLOWED_ORIGIN`. If only one key is configured, requests fail closed. No Turnstile keys are included in this pull request. Never put the secret key in browser code or Git.
+
+## 8. Security event monitoring
+
+The Worker emits structured warning events for origin rejection, rate limiting, honeypot triggers, Turnstile rejection, missing/failing rate-limit configuration and request processing errors. Events intentionally exclude applicant names, emails, phone numbers, message bodies, IP addresses, tokens and secrets. View logs under **Workers & Pages → internpro-application-api → Observability → Logs**. Existing Cloudflare Observability settings are not changed by this pull request.
+
+## 9. Automated tests
+
+Run from `worker/`:
+```sh
+npm test
+```
+
+The tests use Node's built-in test runner and mocked upstream calls. They cover origin and route protection, rate-limit rejection, honeypot behavior, duplicate applications, contact and quote submissions, and Turnstile fail-closed behavior. They do not call production services.

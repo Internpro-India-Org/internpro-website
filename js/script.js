@@ -63,7 +63,55 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  
+  // Turnstile remains dormant until the public site key is configured.
+  const turnstileSiteKey = window.INTERNPRO_TURNSTILE_SITE_KEY || "";
+  let turnstileScriptPromise;
+  function attachTurnstile(form) {
+    if (!form || !turnstileSiteKey) return { token: async () => "", reset: () => {} };
+    const container = document.createElement("div");
+    container.className = "turnstile-widget";
+    const submit = form.querySelector('button[type="submit"]');
+    if (submit) form.insertBefore(container, submit);
+    let widgetId = null;
+    let currentToken = "";
+    const ready = new Promise((resolve, reject) => {
+      if (window.turnstile) return resolve();
+      if (!turnstileScriptPromise) {
+        turnstileScriptPromise = new Promise((ok, fail) => {
+          const script = document.createElement("script");
+          script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+          script.async = true;
+          script.defer = true;
+          script.onload = ok;
+          script.onerror = fail;
+          document.head.appendChild(script);
+        });
+      }
+      turnstileScriptPromise.then(resolve, reject);
+    }).then(() => {
+      widgetId = window.turnstile.render(container, {
+        sitekey: turnstileSiteKey,
+        callback: token => { currentToken = token; },
+        "expired-callback": () => { currentToken = ""; },
+        "error-callback": () => { currentToken = ""; }
+      });
+    });
+    return {
+      token: async () => {
+        await ready;
+        if (!currentToken) throw new Error("Please complete the security check before submitting.");
+        return currentToken;
+      },
+      reset: () => {
+        currentToken = "";
+        if (widgetId !== null && window.turnstile) window.turnstile.reset(widgetId);
+      }
+    };
+  }
+
   const applicationForm = document.getElementById("applicationForm");
+  const applicationTurnstile = attachTurnstile(applicationForm);
   if (applicationForm) {
     applicationForm.addEventListener("submit", async event => {
       event.preventDefault();
@@ -104,6 +152,8 @@ document.addEventListener("DOMContentLoaded", () => {
       message.textContent = "Submitting your application securely…";
 
       try {
+        const challengeToken = await applicationTurnstile.token();
+        if (challengeToken) payload.turnstile_token = challengeToken;
         const endpoint = window.INTERNPRO_APPLICATION_API_URL;
         if (!endpoint || endpoint.includes("YOUR_")) {
           throw new Error("The application service has not been configured yet. Please try again later.");
@@ -133,6 +183,7 @@ document.addEventListener("DOMContentLoaded", () => {
       } catch (error) {
         message.textContent = error.message || "A network error occurred. Please try again.";
       } finally {
+        applicationTurnstile.reset();
         submitButton.disabled = false;
         submitButton.innerHTML = originalButtonText;
       }
@@ -140,6 +191,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   const contactForm = document.getElementById("contactForm");
+  const contactTurnstile = attachTurnstile(contactForm);
   if (contactForm) {
     contactForm.addEventListener("submit", async event => {
       event.preventDefault();
@@ -161,6 +213,8 @@ document.addEventListener("DOMContentLoaded", () => {
       message.textContent = "Sending your message securely…";
 
       try {
+        const challengeToken = await contactTurnstile.token();
+        if (challengeToken) payload.turnstile_token = challengeToken;
         const endpoint = window.INTERNPRO_CONTACT_API_URL;
         if (!endpoint || endpoint.includes("YOUR_")) {
           throw new Error("The contact service is not configured yet. Please try again later.");
@@ -179,6 +233,7 @@ document.addEventListener("DOMContentLoaded", () => {
       } catch (error) {
         message.textContent = error.message || "A network error occurred. Please try again.";
       } finally {
+        contactTurnstile.reset();
         submitButton.disabled = false;
         submitButton.textContent = originalButtonText;
       }
@@ -188,6 +243,7 @@ document.addEventListener("DOMContentLoaded", () => {
   
   // Free Quote requests use a dedicated database table and email alert workflow.
   const serviceEnquiryForm = document.getElementById('serviceEnquiryForm');
+  const quoteTurnstile = attachTurnstile(serviceEnquiryForm);
   if (serviceEnquiryForm) {
     serviceEnquiryForm.addEventListener('submit', async event => {
       event.preventDefault();
@@ -205,6 +261,8 @@ document.addEventListener("DOMContentLoaded", () => {
       submitButton.disabled = true; submitButton.textContent = 'Submitting…';
       message.classList.remove('success-message'); message.textContent = 'Saving your quote request securely…';
       try {
+        const challengeToken = await quoteTurnstile.token();
+        if (challengeToken) payload.turnstile_token = challengeToken;
         const endpoint = window.INTERNPRO_QUOTES_API_URL;
         if (!endpoint || endpoint.includes('YOUR_')) throw new Error('The quote service is not configured yet. Please try again later.');
         const response = await fetch(endpoint,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(payload)});
@@ -215,7 +273,7 @@ document.addEventListener("DOMContentLoaded", () => {
         message.textContent = result.message || 'Your quote request has been received.';
         if (!result.notificationSent) message.textContent += ' Your request is safely saved; our email alert will be retried automatically.';
       } catch (error) { message.textContent = error.message || 'A network error occurred. Please try again.'; }
-      finally { submitButton.disabled = false; submitButton.innerHTML = originalButtonText; }
+      finally { quoteTurnstile.reset(); submitButton.disabled = false; submitButton.innerHTML = originalButtonText; }
     });
   }
   document.querySelectorAll(".business-select").forEach(button => {
