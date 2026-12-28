@@ -1,6 +1,8 @@
 name: API security regression tests
 
 on:
+  push:
+    branches: [security/free-tier-api-firewall]
   pull_request:
     branches: [main]
     paths:
