@@ -468,7 +468,9 @@ export default {
       const publicMessage = status >= 500
         ? (pathname === "/api/quotes"
             ? "We could not save your quote request. Please try again."
-            : "We could not save your application. Please try again.")
+            : pathname === "/api/contact"
+              ? "We could not save your contact message. Please try again."
+              : "We could not save your application. Please try again.")
         : message;
       return json({ error: publicMessage }, status, corsOrigin);
     }
