@@ -89,22 +89,19 @@ function validate(body) {
 }
 
 async function findExistingProgrammeApplication(env, application) {
-  const query = new URLSearchParams({
-    select: "*",
-    email: "eq." + application.email,
-    phone: "eq." + application.phone,
-    programme: "eq." + application.programme,
-    limit: "1"
+  const response = await fetch(supabaseBaseUrl(env) + "/rest/v1/rpc/find_existing_programme_application", {
+    method: "POST",
+    headers: {
+      "apikey": env.SUPABASE_SERVICE_ROLE_KEY,
+      "authorization": "Bearer " + env.SUPABASE_SERVICE_ROLE_KEY,
+      "content-type": "application/json"
+    },
+    body: JSON.stringify({
+      p_email: application.email,
+      p_phone: application.phone,
+      p_programme: application.programme
+    })
   });
-  const response = await fetch(
-    supabaseBaseUrl(env) + "/rest/v1/applications?" + query.toString(),
-    {
-      headers: {
-        "apikey": env.SUPABASE_SERVICE_ROLE_KEY,
-        "authorization": "Bearer " + env.SUPABASE_SERVICE_ROLE_KEY
-      }
-    }
-  );
   if (!response.ok) throw new Error("Could not check for an existing application.");
   const rows = await response.json();
   return rows[0] || null;
@@ -151,21 +148,34 @@ async function saveToSupabase(env, application, idempotencyKey) {
   return { record: existingRows[0], duplicate: true };
 }
 
-async function saveContactToSupabase(env, contact) {
-  const response = await fetch(supabaseBaseUrl(env) + "/rest/v1/contact_messages", {
+async function saveContactToSupabase(env, contact, idempotencyKey) {
+  const response = await fetch(supabaseBaseUrl(env) + "/rest/v1/contact_messages?on_conflict=idempotency_key", {
     method: "POST",
     headers: {
       "apikey": env.SUPABASE_SERVICE_ROLE_KEY,
       "authorization": "Bearer " + env.SUPABASE_SERVICE_ROLE_KEY,
       "content-type": "application/json",
-      "prefer": "return=minimal"
+      "prefer": "resolution=ignore-duplicates,return=representation"
     },
-    body: JSON.stringify(contact)
+    body: JSON.stringify({ ...contact, idempotency_key: idempotencyKey })
   });
   if (!response.ok) {
     const detail = await response.text();
     throw new Error("Contact message save failed: " + detail.slice(0, 300));
   }
+  const rows = await response.json();
+  if (rows[0]?.id) return { duplicate: false };
+  const existing = await fetch(supabaseBaseUrl(env) +
+    "/rest/v1/contact_messages?idempotency_key=eq." + encodeURIComponent(idempotencyKey) + "&select=id&limit=1", {
+    headers: {
+      "apikey": env.SUPABASE_SERVICE_ROLE_KEY,
+      "authorization": "Bearer " + env.SUPABASE_SERVICE_ROLE_KEY
+    }
+  });
+  if (!existing.ok) throw new Error("Could not verify the previous contact submission.");
+  const found = await existing.json();
+  if (!found[0]?.id) throw new Error("Database did not confirm the contact message save.");
+  return { duplicate: true };
 }
 
 function validateContact(body) {
@@ -370,8 +380,16 @@ export default {
       }
       if (pathname === "/api/contact") {
         const contact = validateContact(body);
-        await saveContactToSupabase(env, contact);
-        return json({ ok: true, message: "Your message has been received. Thank you for contacting INTERNPRO INDIA." }, 201, corsOrigin);
+        const key = clean(body.idempotency_key, 64);
+        if (!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(key)) throw new Error("A valid submission key is required. Please refresh the page and try again.");
+        const saved = await saveContactToSupabase(env, contact, key);
+        return json({
+          ok: true,
+          duplicate: saved.duplicate,
+          message: saved.duplicate
+            ? "We have already received this message. You do not need to send it again."
+            : "Your message has been received. Thank you for contacting INTERNPRO INDIA."
+        }, saved.duplicate ? 200 : 201, corsOrigin);
       }
       if (pathname === "/api/quotes") {
         const quote = validateQuote(body);
@@ -450,7 +468,9 @@ export default {
       const publicMessage = status >= 500
         ? (pathname === "/api/quotes"
             ? "We could not save your quote request. Please try again."
-            : "We could not save your application. Please try again.")
+            : pathname === "/api/contact"
+              ? "We could not save your contact message. Please try again."
+              : "We could not save your application. Please try again.")
         : message;
       return json({ error: publicMessage }, status, corsOrigin);
     }

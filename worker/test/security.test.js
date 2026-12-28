@@ -53,7 +53,7 @@ test("duplicate application is acknowledged without a second insert or Sheets sy
   let calls = 0;
   globalThis.fetch = async url => {
     calls++;
-    assert.match(String(url), /\/rest\/v1\/applications\?/);
+    assert.match(String(url), /\/rest\/v1\/rpc\/find_existing_programme_application/);
     return Response.json([{ id: "existing-row" }]);
   };
   const body = {
@@ -73,20 +73,23 @@ test("duplicate application is acknowledged without a second insert or Sheets sy
   } finally { globalThis.fetch = originalFetch; }
 });
 
-test("contact submissions write to the contact table", async () => {
+test("contact submissions use a unique idempotency key and acknowledge retries", async () => {
   const originalFetch = globalThis.fetch;
-  let requestedUrl = "";
+  const requestedUrls = [];
   globalThis.fetch = async url => {
-    requestedUrl = String(url);
-    return new Response(null, { status: 201 });
+    requestedUrls.push(String(url));
+    if (String(url).includes("on_conflict=idempotency_key")) return Response.json([], { status: 201 });
+    return Response.json([{ id: "contact-row" }]);
   };
   try {
     const response = await worker.fetch(new Request("https://api.example/api/contact", {
       method: "POST", headers,
-      body: JSON.stringify({ name: "Test Student", email: "student@example.com", message: "Please contact me about your programmes." })
+      body: JSON.stringify({ name: "Test Student", email: "student@example.com", message: "Please contact me about your programmes.", idempotency_key: key })
     }), makeEnv());
-    assert.equal(response.status, 201);
-    assert.match(requestedUrl, /contact_messages/);
+    const result = await response.json();
+    assert.equal(response.status, 200);
+    assert.equal(result.duplicate, true);
+    assert.ok(requestedUrls.some(url => url.includes("contact_messages?on_conflict=idempotency_key")));
   } finally { globalThis.fetch = originalFetch; }
 });
 

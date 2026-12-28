@@ -33,12 +33,13 @@ The duplicate protection is intentional: the same applicant (matching email and 
 
 ### Contact messages and quotes
 
-Run the following files from this directory in the Supabase SQL Editor:
+Run the following files from this directory in the Supabase SQL Editor, in order:
 
 1. `migrations/001_create_contact_messages.sql`
 2. `migrations/002_create_quote_requests.sql`
+3. `migrations/003_all_form_duplicate_protection.sql`
 
-Apply each migration once. Do not edit an already-applied production migration; create a new migration for a future schema change.
+The third migration adds a unique idempotency key for contact submissions and updates application duplicate matching to normalize email, phone digits and programme names. Quote requests already have a unique idempotency key. Existing records are retained; no rows are deleted or rewritten. Apply each migration once. Do not edit an already-applied production migration; create a new migration for a future schema change.
 
 ## 2. Google Sheets application receiver
 

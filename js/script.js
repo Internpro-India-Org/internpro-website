@@ -207,6 +207,16 @@ document.addEventListener("DOMContentLoaded", () => {
         message: String(formData.get("message") || "").trim(),
         website: String(formData.get("website") || "")
       };
+      // Persist one key for retries of this exact message, including after a lost response.
+      const fingerprint = JSON.stringify(payload);
+      const storageKey = "internpro-contact-pending";
+      let pending = null;
+      try { pending = JSON.parse(sessionStorage.getItem(storageKey) || "null"); } catch (_) {}
+      if (!pending || pending.fingerprint !== fingerprint || !pending.key) {
+        pending = { fingerprint, key: crypto.randomUUID() };
+        try { sessionStorage.setItem(storageKey, JSON.stringify(pending)); } catch (_) {}
+      }
+      payload.idempotency_key = pending.key;
 
       submitButton.disabled = true;
       submitButton.textContent = "Sending…";
@@ -228,6 +238,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (!response.ok || !result.ok) {
           throw new Error(result.error || "We could not send your message. Please try again.");
         }
+        try { sessionStorage.removeItem(storageKey); } catch (_) {}
         contactForm.reset();
         message.textContent = result.message || "Your message has been received. Thank you!";
       } catch (error) {
