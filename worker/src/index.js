@@ -277,6 +277,52 @@ async function syncPending(env, limit = 50) {
   }
 }
 
+
+const RATE_LIMITERS = {
+  "/api/applications": "APPLICATION_RATE_LIMITER",
+  "/api/contact": "CONTACT_RATE_LIMITER",
+  "/api/quotes": "QUOTE_RATE_LIMITER"
+};
+
+function securityEvent(event, route, reason, status) {
+  // Never log applicant data, IP addresses, tokens or secrets.
+  console.warn(JSON.stringify({ event, route, reason, status }));
+}
+
+async function enforceRateLimit(request, env, pathname) {
+  const limiter = env[RATE_LIMITERS[pathname]];
+  if (!limiter || typeof limiter.limit !== "function") {
+    securityEvent("security_configuration_error", pathname, "rate_limiter_missing", 503);
+    return false;
+  }
+  const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+  const result = await limiter.limit({ key: pathname + ":" + ip });
+  if (!result.success) securityEvent("rate_limit_rejected", pathname, "per_ip_limit", 429);
+  return result.success;
+}
+
+async function verifyTurnstile(request, body, env) {
+  const secret = env.TURNSTILE_SECRET_KEY || "";
+  const token = clean(body.turnstile_token, 2048);
+  if (!secret && !token) return { ok: true };
+  if (!secret || !token) return { ok: false, status: 503, reason: "turnstile_misconfigured" };
+  try {
+    const response = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ secret, response: token, remoteip: request.headers.get("CF-Connecting-IP") || undefined })
+    });
+    if (!response.ok) return { ok: false, status: 503, reason: "turnstile_unavailable" };
+    const result = await response.json();
+    if (!result.success || result.hostname !== new URL(env.ALLOWED_ORIGIN).hostname) {
+      return { ok: false, status: 403, reason: "turnstile_invalid" };
+    }
+    return { ok: true };
+  } catch (_) {
+    return { ok: false, status: 503, reason: "turnstile_unavailable" };
+  }
+}
+
 export default {
   async fetch(request, env) {
     const origin = request.headers.get("Origin") || "";
@@ -286,7 +332,7 @@ export default {
     if (!allowedOrigin) return json({ error: "The application service is not configured yet." }, 503, "null");
 
     if (request.method === "OPTIONS") {
-      if (!origin || origin !== allowedOrigin) return json({ error: "Origin not allowed." }, 403, corsOrigin);
+      if (!origin || origin !== allowedOrigin) { securityEvent("origin_rejected", pathname, "origin_mismatch", 403); return json({ error: "Origin not allowed." }, 403, corsOrigin); }
       return new Response(null, { status: 204, headers: {
         "access-control-allow-origin": corsOrigin,
         "access-control-allow-methods": "POST, OPTIONS",
@@ -299,6 +345,10 @@ export default {
       return json({ error: "Not found." }, 404, corsOrigin);
     }
     if (!origin || origin !== allowedOrigin) return json({ error: "Origin not allowed." }, 403, corsOrigin);
+    let rateAllowed = false;
+    try { rateAllowed = await enforceRateLimit(request, env, pathname); }
+    catch (_) { securityEvent("rate_limiter_error", pathname, "binding_error", 503); }
+    if (!rateAllowed) return json({ error: "Too many requests or security protection is temporarily unavailable. Please wait and try again." }, 429, corsOrigin);
     if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) {
       return json({ error: "The application service is not configured yet." }, 503, corsOrigin);
     }
@@ -312,7 +362,12 @@ export default {
       const body = JSON.parse(rawBody);
       if (!body || typeof body !== "object" || Array.isArray(body)) return json({ error: "Invalid submission." }, 400, corsOrigin);
       // Honeypot: silently accept bot submissions without storing them.
-      if (clean(body.website, 200)) return json({ ok: true }, 200, corsOrigin);
+      if (clean(body.website, 200)) { securityEvent("honeypot_triggered", pathname, "hidden_field_filled", 200); return json({ ok: true }, 200, corsOrigin); }
+      const botCheck = await verifyTurnstile(request, body, env);
+      if (!botCheck.ok) {
+        securityEvent("turnstile_rejected", pathname, botCheck.reason, botCheck.status);
+        return json({ error: botCheck.status === 403 ? "Please complete the security check and try again." : "Security verification is temporarily unavailable. Please try again shortly." }, botCheck.status, corsOrigin);
+      }
       if (pathname === "/api/contact") {
         const contact = validateContact(body);
         await saveContactToSupabase(env, contact);
