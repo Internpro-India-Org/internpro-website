@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 650" role="img" aria-labelledby="title desc">
+<title id="title">InternPro connected business ecosystem</title>
+<desc id="desc">A sculptural architectural model connecting business, technology, people and talent through a shared pathway.</desc>
+<defs>
+ <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#dbe8f5"/><stop offset="1" stop-color="#7899bb"/></linearGradient>
+ <linearGradient id="blue" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#4e8fd7"/><stop offset="1" stop-color="#174a86"/></linearGradient>
+ <linearGradient id="ivory" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#d7e0e9"/></linearGradient>
+ <linearGradient id="ground" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#314a66"/><stop offset="1" stop-color="#172b42"/></linearGradient>
+ <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur stdDeviation="12"/></filter>
+ </defs>
+ <ellipse cx="465" cy="552" rx="360" ry="52" fill="#000" opacity=".28" filter="url(#shadow)"/>
+ <path d="M80 480 435 275 830 475 472 625Z" fill="url(#ground)" stroke="#7892ad" stroke-width="2"/>
+ <path d="m112 478 323-186 355 181-322 184Z" fill="#203a56" stroke="#7892ad" stroke-width="1.5"/>
+ <path d="m170 471 263-151 294 151-264 152Z" fill="#dce5ee" opacity=".96"/>
+ <path d="m170 471 263-151v24L170 495Z" fill="#a7b8ca"/>
+ <path d="m433 320 294 151v24L433 344Z" fill="#6f8eae"/>
+ <path d="m169 471 264-151 294 151-264 151Z" fill="none" stroke="#f4f7fa" stroke-width="3"/>
+ <!-- left business block -->
+ <path d="m190 350 119-69 120 63-120 70Z" fill="url(#ivory)" stroke="#9badc0" stroke-width="2"/>
+ <path d="m190 350 119 64v111l-119-64Z" fill="#c4d0dc" stroke="#93a7bc" stroke-width="2"/>
+ <path d="m309 414 120-70v111l-120 70Z" fill="#8da7c1" stroke="#7792ae" stroke-width="2"/>
+ <path d="m215 360 94-54 95 50-95 55Z" fill="#e9eff5"/>
+ <path d="m215 360 94 51v85l-94-50Z" fill="#8da9c5"/>
+ <path d="m309 411 95-55v85l-95 55Z" fill="#4778a8"/>
+ <g stroke="#dce9f6" stroke-width="5" opacity=".9"><path d="m236 373 0 53m24-40v55m24-69v55"/><path d="m333 407 0 55m24-69v55m24-69v55"/></g>
+ <!-- central technology tower -->
+ <path d="m376 267 111-64 117 62-112 65Z" fill="#e9f0f6" stroke="#9eb1c5" stroke-width="2"/>
+ <path d="m376 267 116 63v151l-116-64Z" fill="#9eb4cb" stroke="#7894b1" stroke-width="2"/>
+ <path d="m492 330 112-65v151l-112 65Z" fill="url(#blue)" stroke="#285a8d" stroke-width="2"/>
+ <path d="m397 274 95-55 94 50-94 56Z" fill="#fff"/>
+ <path d="m397 274 95 51v119l-95-51Z" fill="#d4e0eb"/>
+ <path d="m492 325 94-56v119l-94 56Z" fill="#3976b1"/>
+ <g fill="none" stroke="#eaf3fb" stroke-width="4"><path d="m421 292 0 79m22-67v79m22-67v79"/><path d="m514 335 0 81m22-94v81m22-94v81"/></g>
+ <path d="m445 244 47-27 47 26-47 27Z" fill="#a8c7e7" stroke="#fff" stroke-width="2"/>
+ <!-- right people/workplace -->
+ <path d="m558 364 93-54 105 56-94 55Z" fill="#f8fafc" stroke="#a6b8ca" stroke-width="2"/>
+ <path d="m558 364 104 57v93l-104-57Z" fill="#d1dce7" stroke="#9db0c3" stroke-width="2"/>
+ <path d="m662 421 94-55v93l-94 55Z" fill="#7795b3" stroke="#6684a2" stroke-width="2"/>
+ <path d="m581 367 70-40 80 43-70 41Z" fill="#e9f0f6"/>
+ <path d="m581 367 70 38v64l-70-38Z" fill="#91a9c0"/>
+ <path d="m651 405 80-46v64l-80 46Z" fill="#4d79a4"/>
+ <g fill="#eaf2fa"><circle cx="622" cy="397" r="10"/><circle cx="677" cy="427" r="10"/></g>
+ <g stroke="#eaf2fa" stroke-width="5" stroke-linecap="round"><path d="m610 426q12-21 24 0m31 30q12-21 24 0"/></g>
+ <!-- connected pathway -->
+ <path d="m130 510 124-71 110 60 106-61 114 62 118-68" fill="none" stroke="#7fb2e7" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+ <path d="m130 510 124-71 110 60 106-61 114 62 118-68" fill="none" stroke="#e5f2ff" stroke-width="3" stroke-linecap="round" stroke-dasharray="5 13"/>
+ <g fill="#fff" stroke="#5b8fc5" stroke-width="5"><circle cx="130" cy="510" r="12"/><circle cx="364" cy="499" r="12"/><circle cx="584" cy="500" r="12"/><circle cx="702" cy="432" r="12"/></g>
+ <!-- small architectural landscape -->
+ <path d="m105 469 0-72 38-22 38 22v72Z" fill="#b9cadb" stroke="#819bb5" stroke-width="2"/>
+ <path d="m105 397 38-22 38 22-38 22Z" fill="#eef3f7"/>
+ <path d="m740 453 0-55 31-18 31 18v55Z" fill="#d5e0ea" stroke="#819bb5" stroke-width="2"/>
+ <path d="m740 398 31-18 31 18-31 18Z" fill="#fff"/>
+</svg>
