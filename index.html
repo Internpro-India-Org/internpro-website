@@ -22,6 +22,7 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/business-services.css">
+  <link rel="stylesheet" href="css/hackathon-popup.css">
 
   <script type="application/ld+json">
   {
@@ -69,6 +70,18 @@
   </nav>
 </header>
 <main id="main-content">
+<section class="hackathon-popup" id="hackathonPopup" aria-label="Interthon Innovation Hackathon announcement" hidden>
+  <div class="hackathon-popup-backdrop" data-hackathon-close></div>
+  <div class="hackathon-popup-panel" role="dialog" aria-modal="true" aria-labelledby="hackathonPopupTitle">
+    <button class="hackathon-popup-close" type="button" aria-label="Close hackathon announcement" data-hackathon-close>×</button>
+    <h2 class="hackathon-popup-heading" id="hackathonPopupTitle">Interthon — The InternPro Innovation Hackathon</h2>
+    <p class="hackathon-popup-intro">A 24-hour online innovation challenge. Turn your ideas into real solutions and showcase your creativity, skills and impact.</p>
+    <img class="hackathon-popup-image" src="assets/interthon-innovation-hackathon.webp" alt="About Interthon, the InternPro Innovation Hackathon: ideate, build, solve and present." width="2048" height="682">
+    <p class="hackathon-popup-footnote">24–25 January 2027 · Online · Teams of 2–4 members</p>
+    <a class="btn btn-primary hackathon-popup-dismiss" href="apply.html">Register / Apply now <span aria-hidden="true">→</span></a>
+  </div>
+</section>
+
 <section class="hero">
   <div class="hero-glow glow-one"></div><div class="hero-glow glow-two"></div>
   <div class="hero-copy reveal"><div class="eyebrow"><span>✦</span> AI · Technology · People · Talent</div>
@@ -101,4 +114,4 @@
 <div class="step reveal"><span class="step-number">04</span><div class="step-icon">♛</div><h3>Show your work</h3><p>Complete the requirements and earn a certificate.</p></div></div></section>
 <section class="cta-band reveal"><div><span class="kicker">LET’S BUILD WHAT’S NEXT</span><h2>Have a business challenge to solve?</h2><p>Tell us what you want to improve. We’ll help you explore a practical next step.</p></div><a class="btn btn-primary" href="services.html#service-enquiry">Discuss a Project <span>→</span></a></section>
 </main><footer class="footer"><a class="brand" href="index.html"><span class="brand-mark">⌘</span><span>INTERNPRO <b>INDIA</b><small>Learn · Build · Grow</small></span></a><p>AI-powered business solutions and practical pathways for emerging talent.</p><div><a href="about.html">About</a><a href="contact.html">Contact</a><a href="apply.html">Apply</a><a href="https://www.instagram.com/internproindia/" target="_blank" rel="noopener noreferrer" aria-label="Follow INTERNPRO INDIA on Instagram">Instagram ↗</a></div><small>© <span data-year></span> INTERNPRO INDIA. All rights reserved.</small></footer>
-<script src="js/script.js" defer></script></body></html>
+<script src="js/script.js" defer></script><script src="js/hackathon-popup.js" defer></script></body></html>
